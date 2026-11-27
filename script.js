@@ -1058,23 +1058,16 @@ public class MinaSocketGateway {
 };
 
 function renderVSCode(body) {
-  const keys = Object.keys(VSCODE_FILES);
-  let active = keys[0];
-  const draw = () => {
-    body.innerHTML = `
-      <div class="vscode-layout">
-        <div class="vscode-explorer">
-          <div style="padding:4px 14px 10px;font-size:11px;color:#888;text-transform:uppercase;">Explorer · resume</div>
-          ${keys.map(k => `<div class="vscode-file ${k === active ? 'active' : ''}" data-file="${k}">☕ ${k}</div>`).join('')}
-        </div>
-        <div class="vscode-editor">${escapeHtml(VSCODE_FILES[active])}</div>
-      </div>
-    `;
-    body.querySelectorAll('.vscode-file').forEach(el => {
-      el.addEventListener('click', () => { active = el.dataset.file; draw(); });
-    });
-  };
-  draw();
+  body.innerHTML = `
+    <div style="position:relative;width:100%;height:100%;background:#1e1e1e;">
+      <iframe
+        src="https://github1s.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/README.md"
+        title="VS Code - yangdeqiu.github.io"
+        style="width:100%;height:100%;border:none;background:#1e1e1e;"
+        loading="lazy"
+      ></iframe>
+    </div>
+  `;
 }
 
 /* ---------- Activities Overlay ---------- */
