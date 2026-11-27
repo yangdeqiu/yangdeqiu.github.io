@@ -1096,23 +1096,23 @@ function closeActivities() {
 
 function renderActivitiesGrid(query) {
   const apps = [
-    { id: 'about', label: t('app_about'), icon: '<path d="M6 12a4 4 0 0 1 4-4h10l4 4h14a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V12z" fill="#E95420"/>' },
-    { id: 'experience', label: t('icon_exp'), icon: '<path d="M6 12a4 4 0 0 1 4-4h10l4 4h14a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V12z" fill="#9e9e9e"/>' },
-    { id: 'projects', label: t('icon_projects'), icon: '<path d="M6 12a4 4 0 0 1 4-4h10l4 4h14a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V12z" fill="#9e9e9e"/>' },
-    { id: 'skills', label: t('icon_skills'), icon: '<path d="M6 12a4 4 0 0 1 4-4h10l4 4h14a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V12z" fill="#9e9e9e"/>' },
-    { id: 'contact', label: t('icon_contact'), icon: '<rect x="10" y="6" width="28" height="36" rx="3" fill="#f5f5f5"/>' },
-    { id: 'terminal', label: 'Terminal', icon: '<rect x="5" y="8" width="38" height="32" rx="5" fill="#300a24" stroke="#8ae234" stroke-width="2"/>' },
-    { id: 'settings', label: t('app_settings'), icon: '<circle cx="24" cy="24" r="16" fill="#555"/><circle cx="24" cy="24" r="6" fill="#E95420"/>' },
-    { id: 'chrome', label: 'Google Chrome', icon: '<circle cx="24" cy="24" r="18" fill="#4285f4"/>' },
-    { id: 'vscode', label: 'VS Code', icon: '<path d="M35 6l7 3.5v29L35 42 15 26.5 9 31l-4-2 8-5-8-5 4-2 6 4.5z" fill="#007acc"/>' },
-    { id: 'trash', label: t('app_trash'), icon: '<rect x="12" y="13" width="24" height="28" rx="3" fill="#bdbdbd"/>' }
+    { id: 'about', label: t('app_about'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/><path d="M32 27l-10 8h3v9h5v-6h4v6h5v-9h3z" fill="none" stroke="#fff" stroke-width="2.5"/>' },
+    { id: 'experience', label: t('icon_exp'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
+    { id: 'projects', label: t('icon_projects'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
+    { id: 'skills', label: t('icon_skills'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
+    { id: 'contact', label: t('icon_contact'), icon: '<rect x="13" y="8" width="38" height="48" rx="4" fill="#f5f5f5"/><path d="M44 26l5 5-16 16-6 1 1-6z" fill="#3b82f6"/>' },
+    { id: 'terminal', label: 'Terminal', icon: '<rect x="6" y="10" width="52" height="44" rx="8" fill="#4a4a4a"/><path d="M16 22l8 5-8 5" fill="none" stroke="#f5f5f5" stroke-width="3.2" stroke-linecap="round"/><line x1="27" y1="34" x2="38" y2="34" stroke="#f5f5f5" stroke-width="3.2" stroke-linecap="round"/>' },
+    { id: 'settings', label: t('app_settings'), icon: '<circle cx="32" cy="32" r="21" fill="none" stroke="#e6e6e6" stroke-width="4.5"/><circle cx="32" cy="32" r="8" fill="none" stroke="#dcdcdc" stroke-width="4"/>' },
+    { id: 'chrome', label: 'Google Chrome', icon: '<circle cx="32" cy="32" r="24" fill="#fbbc05"/><path d="M32 8A24 24 0 0 1 52.8 20H32z" fill="#ea4335"/><path d="M11.2 20A24 24 0 0 0 32 56l10.4-18H32z" fill="#34a853"/><circle cx="32" cy="32" r="11" fill="#fff"/><circle cx="32" cy="32" r="8.5" fill="#1a73e8"/>' },
+    { id: 'vscode', label: 'VS Code', icon: '<path d="M46.5 7.5L56 12v40l-9.5 4.5L21 37l-10 7.5-4.5-2.2V21.7L11 19.5 21 27z" fill="#007acc"/><path d="M46.5 7.5v49L56 52V12z" fill="#1f9cf0"/>' },
+    { id: 'trash', label: t('app_trash'), icon: '<path d="M16 14h32l-2 40H18z" fill="#c9c9c9"/><path d="M14 12h36v5H14z" fill="#9e9e9e"/><circle cx="32" cy="37" r="7" fill="#2e9e44"/>' }
   ];
   const q = query.trim().toLowerCase();
   const filtered = apps.filter(a => a.label.toLowerCase().includes(q) || a.id.includes(q));
   const grid = document.getElementById('activities-grid');
   grid.innerHTML = filtered.map(a => `
     <div class="activities-app" data-app="${a.id}">
-      <svg viewBox="0 0 48 48">${a.icon}</svg>
+      <svg viewBox="0 0 64 64">${a.icon}</svg>
       <span>${a.label}</span>
     </div>
   `).join('');
