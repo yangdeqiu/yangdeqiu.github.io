@@ -1012,7 +1012,32 @@ function renderChrome(body) {
 
 /* ---------- VS Code App ---------- */
 const VSCODE_FILES = {
-  'ResumeProfile.java': `package com.ydq.portfolio;
+  'README.md': {
+    icon: '📘',
+    lang: 'Markdown',
+    isMd: true,
+    html: `
+      <h1>Ubuntu Portfolio - 杨德秋 (Yang Deqiu)</h1>
+      <p>A modern Ubuntu 22.04 GNOME Desktop interactive portfolio &amp; resume simulator deployed at <a href="https://yangdeqiu.github.io/" target="_blank" style="color:#4daafc;">https://yangdeqiu.github.io/</a>.</p>
+      <h2>Tech Stack</h2>
+      <ul>
+        <li><b>HTML5 / CSS3 (Yaru Dark Theme)</b> — Authentic Ubuntu 22.04 GNOME bar, dock, and window manager</li>
+        <li><b>Vanilla ES6+ JavaScript</b> — Zero-dependency draggable windows, virtual terminal &amp; i18n (ZH / EN)</li>
+        <li><b>GitHub Pages</b> — Static hosting with instant HTTPS delivery</li>
+      </ul>
+      <h2>Core Highlights (8+ Years Java)</h2>
+      <ul>
+        <li>🏆 <b>Annual Tech Pioneer</b> @ Shanghai Dahan Telecom (Tech Lead)</li>
+        <li>⚡ <b>High-Concurrency Messaging</b> — Apache Mina persistent sockets, Kafka, 100M+ row MySQL tuning</li>
+        <li>🧩 <b>Custom Sharding Collector SDK</b> — 10+ heterogeneous data sources, Seatunnel/DataX internals</li>
+        <li>🤖 <b>AI Native Engineering</b> — Spring AI, LangChain4j, RAG, DeepSeek / Qwen Chatbots</li>
+      </ul>
+    `
+  },
+  'ResumeProfile.java': {
+    icon: '☕',
+    lang: 'Java 21',
+    code: `package com.ydq.portfolio;
 
 public record ResumeProfile(
     String name,
@@ -1030,8 +1055,12 @@ public record ResumeProfile(
             new String[] { "Chongqing", "Chengdu" }
         );
     }
-}`,
-  'DataShardingStarter.java': `package com.shuitu.collector.starter;
+}`
+  },
+  'DataShardingStarter.java': {
+    icon: '☕',
+    lang: 'Java 21',
+    code: `package com.shuitu.collector.starter;
 
 /**
  * 自研多数据源分片采集器 SDK Starter
@@ -1042,8 +1071,12 @@ public class DataShardingStarter {
         var shards = ShardingPlanner.splitByRange(meta, parallelism);
         shards.parallelStream().forEach(this::streamWithoutOOM);
     }
-}`,
-  'MinaSocketGateway.java': `package com.dahan.gateway.mina;
+}`
+  },
+  'MinaSocketGateway.java': {
+    icon: '☕',
+    lang: 'Java 21',
+    code: `package com.dahan.gateway.mina;
 
 /**
  * Apache Mina 非阻塞长连接直连通信子系统
@@ -1055,19 +1088,48 @@ public class MinaSocketGateway {
         KafkaProducerBridge.publishAsync("sms-outbound", packet);
     }
 }`
+  }
 };
 
 function renderVSCode(body) {
-  body.innerHTML = `
-    <div style="position:relative;width:100%;height:100%;background:#1e1e1e;">
-      <iframe
-        src="https://github1s.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/README.md"
-        title="VS Code - yangdeqiu.github.io"
-        style="width:100%;height:100%;border:none;background:#1e1e1e;"
-        loading="lazy"
-      ></iframe>
-    </div>
-  `;
+  const keys = Object.keys(VSCODE_FILES);
+  let active = keys[0];
+  const draw = () => {
+    const f = VSCODE_FILES[active];
+    body.innerHTML = `
+      <div class="vscode-shell">
+        <div class="vscode-main">
+          <div class="vscode-activitybar">
+            <div class="vscode-act-icon active" title="Explorer">📄</div>
+            <div class="vscode-act-icon" title="Search">🔍</div>
+            <div class="vscode-act-icon" title="Source Control">🌿</div>
+            <div class="vscode-act-icon" title="Extensions">🧩</div>
+          </div>
+          <div class="vscode-explorer">
+            <div class="vscode-exp-header">EXPLORER</div>
+            <div class="vscode-exp-root">▾ YANGDEQIU.GITHUB.IO</div>
+            ${keys.map(k => `<div class="vscode-file ${k === active ? 'active' : ''}" data-file="${k}">${VSCODE_FILES[k].icon} ${k}</div>`).join('')}
+          </div>
+          <div class="vscode-editor-pane">
+            <div class="vscode-tabs">
+              <div class="vscode-tab">${f.icon} ${active} <span style="opacity:0.6;margin-left:6px;">×</span></div>
+              <a href="https://github.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/${active === 'README.md' ? 'README.md' : 'script.js'}" target="_blank" rel="noopener" style="color:#9cdcfe;font-size:11.5px;padding-right:12px;text-decoration:none;">↗ GitHub</a>
+            </div>
+            <div class="vscode-breadcrumb">yangdeqiu.github.io › ${active}</div>
+            <div class="vscode-editor ${f.isMd ? 'vscode-md' : ''}">${f.isMd ? f.html : escapeHtml(f.code)}</div>
+          </div>
+        </div>
+        <div class="vscode-statusbar">
+          <span>🌿 main* &nbsp;&nbsp; 0 errors, 0 warnings</span>
+          <span>UTF-8 &nbsp;&nbsp; ${f.lang}</span>
+        </div>
+      </div>
+    `;
+    body.querySelectorAll('.vscode-file').forEach(el => {
+      el.addEventListener('click', () => { active = el.dataset.file; draw(); });
+    });
+  };
+  draw();
 }
 
 /* ---------- Activities Overlay ---------- */
