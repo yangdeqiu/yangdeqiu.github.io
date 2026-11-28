@@ -43,7 +43,7 @@ const I18N = {
     win_terminal: 'ydq@ubuntu: ~',
     win_settings: '系统设置 - 外观与壁纸',
     win_chrome: 'Google Chrome',
-    win_vscode: 'Visual Studio Code - resume-workspace',
+    win_vscode: 'Visual Studio Code',
     win_trash: '回收站',
     copied: '已复制到剪贴板：',
     search_placeholder: '输入关键词搜索应用 (如 terminal, projects, vscode)...',
@@ -83,7 +83,7 @@ const I18N = {
     win_terminal: 'ydq@ubuntu: ~',
     win_settings: 'Settings - Appearance',
     win_chrome: 'Google Chrome',
-    win_vscode: 'Visual Studio Code - resume-workspace',
+    win_vscode: 'Visual Studio Code',
     win_trash: 'Trash',
     copied: 'Copied to clipboard: ',
     search_placeholder: 'Type to search apps (e.g. terminal, projects, vscode)...',
@@ -1139,84 +1139,15 @@ public class MinaSocketGateway {
 };
 
 function renderVSCode(body) {
-  const keys = Object.keys(VSCODE_FILES);
-  let active = keys[0];
-  let liveMode = false;
-
-  const draw = () => {
-    if (liveMode) {
-      body.innerHTML = `
-        <div class="vscode-shell">
-          <div class="vscode-topbar">
-            <span style="font-size:11.5px;color:#aaa;">GitHub1s Live Mode</span>
-            <div class="vscode-search-pill">🔍 yangdeqiu/yangdeqiu.github.io</div>
-            <button id="vscode-mode-btn" style="background:#007acc;color:#fff;border:none;padding:2px 10px;border-radius:4px;font-size:11px;cursor:pointer;">← Local IDE</button>
-          </div>
-          <iframe src="https://github1s.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/README.md" style="flex:1;width:100%;border:none;background:#1e1e1e;" allow="clipboard-read; clipboard-write"></iframe>
-        </div>
-      `;
-      body.querySelector('#vscode-mode-btn').addEventListener('click', () => { liveMode = false; draw(); });
-      return;
-    }
-
-    const f = VSCODE_FILES[active];
-    const numberedCode = f.isMd
-      ? f.html
-      : f.code.split('\n').map((line, i) => `<div style="display:flex;"><span style="width:34px;color:#858585;user-select:none;text-align:right;padding-right:14px;">${i + 1}</span><span>${escapeHtml(line) || ' '}</span></div>`).join('');
-
-    body.innerHTML = `
-      <div class="vscode-shell">
-        <div class="vscode-topbar">
-          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cccccc;">
-            <img src="assets/themes/Yaru/apps/vscode.png" style="width:16px;height:16px;" alt="">
-            <span>File &nbsp; Edit &nbsp; View</span>
-          </div>
-          <div class="vscode-search-pill">🔍 yangdeqiu/yangdeqiu.github.io</div>
-          <button id="vscode-mode-btn" style="background:#3c3c3c;color:#dcdcdc;border:1px solid #555;padding:2px 9px;border-radius:4px;font-size:11px;cursor:pointer;" title="Try GitHub1s iframe">🌐 GitHub1s</button>
-        </div>
-        <div class="vscode-main">
-          <div class="vscode-activitybar">
-            <div class="vscode-act-icon active" title="Explorer">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            </div>
-            <div class="vscode-act-icon" title="Search">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </div>
-            <div class="vscode-act-icon" title="Source Control">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
-            </div>
-            <div class="vscode-act-icon" title="Extensions">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            </div>
-          </div>
-          <div class="vscode-explorer">
-            <div class="vscode-exp-header">EXPLORER</div>
-            <div class="vscode-exp-root">▾ YANGDEQIU.GITHUB.IO</div>
-            <div class="vscode-file" style="opacity:0.7;">▸ .github</div>
-            <div class="vscode-file" style="opacity:0.7;">▸ assets</div>
-            ${keys.map(k => `<div class="vscode-file ${k === active ? 'active' : ''}" data-file="${k}">${VSCODE_FILES[k].icon} ${k}</div>`).join('')}
-          </div>
-          <div class="vscode-editor-pane">
-            <div class="vscode-tabs">
-              <div class="vscode-tab">${f.icon} ${active} <span style="opacity:0.6;margin-left:6px;">×</span></div>
-              <a href="https://github.com/yangdeqiu/yangdeqiu.github.io" target="_blank" rel="noopener" style="color:#9cdcfe;font-size:11.5px;padding-right:12px;text-decoration:none;">↗ GitHub</a>
-            </div>
-            <div class="vscode-breadcrumb">yangdeqiu.github.io › ${active}</div>
-            <div class="vscode-editor ${f.isMd ? 'vscode-md' : ''}">${numberedCode}</div>
-          </div>
-        </div>
-        <div class="vscode-statusbar">
-          <span>🌿 main &nbsp;&nbsp; ⊗ 0 &nbsp; ⚠ 0</span>
-          <span>UTF-8 &nbsp;&nbsp; ${f.lang}</span>
-        </div>
-      </div>
-    `;
-    body.querySelector('#vscode-mode-btn').addEventListener('click', () => { liveMode = true; draw(); });
-    body.querySelectorAll('.vscode-file[data-file]').forEach(el => {
-      el.addEventListener('click', () => { active = el.dataset.file; draw(); });
-    });
-  };
-  draw();
+  body.innerHTML = `
+    <iframe
+      src="https://github1s.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/index.html"
+      title="Visual Studio Code"
+      allow="clipboard-read; clipboard-write"
+      frameborder="0"
+      style="width:100%;height:100%;border:none;background:#1e1e1e;display:block;"
+    ></iframe>
+  `;
 }
 
 /* ---------- Activities Overlay ---------- */
