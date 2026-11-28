@@ -96,6 +96,8 @@ export class TerminalComponent {
 
     const raw = this.currentInput.trim();
     this.currentInput = '';
+    (event.target as HTMLInputElement).value = '';
+    event.preventDefault();
     if (!raw) return;
 
     this.history.push(raw);
