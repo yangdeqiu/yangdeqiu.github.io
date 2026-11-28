@@ -275,8 +275,9 @@ html, body {
 
 .dock-item svg,
 .dock-item img {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
 }
 
 .dock-tooltip {
@@ -344,10 +345,25 @@ html, body {
   justify-content: center;
 }
 
-.desktop-icon-img svg {
-  width: 40px;
-  height: 40px;
+.desktop-icon-img svg,
+.desktop-icon-img img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.desktop-icon-img img.ext-arrow-img {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border-radius: 3px;
+  padding: 1px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  filter: none;
 }
 
 .ext-arrow {
@@ -830,28 +846,82 @@ html, body {
 }
 
 /* Chrome App */
+.chrome-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+}
+
 .chrome-toolbar {
-  background: #2b2b2b;
-  padding: 8px 10px;
+  background: #35363a;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid #181818;
+  border-bottom: 1px solid #202124;
+  flex-shrink: 0;
+}
+
+.chrome-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.chrome-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.chrome-icon-btn img {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(0.9);
 }
 
 .chrome-url-input {
   flex: 1;
-  background: #181818;
-  border: 1px solid #3c3c3c;
-  border-radius: 16px;
+  background: #202124;
+  border: 1px solid #3c4043;
+  border-radius: 18px;
   padding: 5px 14px;
-  color: #eeeeee;
+  color: #e8eaed;
   font-size: 12.5px;
   outline: none;
+  font-family: inherit;
 }
 
 .chrome-url-input:focus {
+  border-color: #8ab4f8;
+}
+
+.chrome-engine-btn {
+  background: #202124;
+  border: 1px solid #4a4d52;
+  color: #e8eaed;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chrome-engine-btn:hover {
   border-color: var(--ubuntu-orange);
+}
+
+.chrome-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #ffffff;
 }
 
 /* VS Code App (Authentic Dark+ UI) */
@@ -862,6 +932,29 @@ html, body {
   background: #1e1e1e;
   color: #cccccc;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, sans-serif;
+}
+
+.vscode-topbar {
+  height: 32px;
+  background: #323233;
+  border-bottom: 1px solid #1b1b1b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+.vscode-search-pill {
+  background: #3c3c3c;
+  border: 1px solid #4d4d4d;
+  color: #cccccc;
+  font-size: 12px;
+  padding: 3px 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .vscode-main {
@@ -1101,9 +1194,11 @@ html, body {
   transform: translateY(-2px);
 }
 
-.activities-app svg {
+.activities-app svg,
+.activities-app img {
   width: 48px;
   height: 48px;
+  object-fit: contain;
 }
 
 .activities-app span {

@@ -984,29 +984,76 @@ function renderSettings(body) {
 /* ---------- Chrome App ---------- */
 function renderChrome(body) {
   const L = currentLang;
+  // Use Google webhp?igu=1 by default (like everoot.github.io), with one-click Bing switch for CN networks
+  let homeUrl = 'https://www.google.com/webhp?igu=1';
+  let displayUrl = 'https://www.google.com';
+  let engine = 'google';
+
   body.innerHTML = `
-    <div style="display:flex;flex-direction:column;height:100%;background:#1c1c1c;">
+    <div class="chrome-shell">
       <div class="chrome-toolbar">
-        <button class="action-btn secondary" id="chrome-home">🏠</button>
-        <input id="chrome-url" class="chrome-url-input" value="https://www.cnblogs.com/coder-ydq" />
-        <button class="action-btn" id="chrome-go">${L === 'zh' ? '打开' : 'Go'}</button>
+        <button class="chrome-icon-btn" id="chrome-refresh" title="${L === 'zh' ? '刷新' : 'Refresh'}">
+          <img src="assets/themes/Yaru/status/chrome_refresh.svg" alt="Refresh">
+        </button>
+        <button class="chrome-icon-btn" id="chrome-home" title="${L === 'zh' ? '主页' : 'Home'}">
+          <img src="assets/themes/Yaru/status/chrome_home.svg" alt="Home">
+        </button>
+        <input id="chrome-url-bar" class="chrome-url-input" type="url" spellcheck="false" autocomplete="off" value="${displayUrl}" />
+        <button class="chrome-engine-btn" id="chrome-engine-toggle" title="${L === 'zh' ? '切换搜索引擎 (Google / 必应)' : 'Switch Search Engine'}">
+          ${L === 'zh' ? '切换必应' : 'Bing'}
+        </button>
       </div>
-      <div style="flex:1;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;">
-        <div style="font-size:40px;">🌐</div>
-        <h3 style="font-size:18px;">${L === 'zh' ? '杨德秋的常用技术主页书签' : 'Yang Deqiu Quick Bookmarks'}</h3>
-        <p style="font-size:13px;color:#aaa;max-width:440px;">
-          ${L === 'zh' ? '由于部分外部站点禁止在 iframe 中内嵌预览，点击下方书签可在新标签页中直接访问：' : 'External sites block iframe embedding via X-Frame-Options. Click a bookmark below to open in a new tab:'}
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-          <a class="action-btn" href="https://www.cnblogs.com/coder-ydq" target="_blank" rel="noopener">📝 博客园 (cnblogs.com/coder-ydq)</a>
-          <a class="action-btn secondary" href="https://leetcode-cn.com/u/ydq-2" target="_blank" rel="noopener">🧠 力扣 LeetCode (ydq-2)</a>
-        </div>
-      </div>
+      <iframe id="chrome-screen" class="chrome-frame" title="Ubuntu Chrome Url" src="${homeUrl}"></iframe>
     </div>
   `;
-  body.querySelector('#chrome-go').addEventListener('click', () => {
-    const url = body.querySelector('#chrome-url').value.trim();
-    if (url) window.open(url.startsWith('http') ? url : 'https://' + url, '_blank', 'noopener');
+
+  const frame = body.querySelector('#chrome-screen');
+  const urlBar = body.querySelector('#chrome-url-bar');
+  const engineBtn = body.querySelector('#chrome-engine-toggle');
+
+  const navigateTo = (raw) => {
+    let val = raw.trim();
+    if (!val) return;
+    if (!val.startsWith('http://') && !val.startsWith('https://')) {
+      if (val.includes('.') && !val.includes(' ')) {
+        val = 'https://' + val;
+      } else {
+        val = engine === 'google'
+          ? `https://www.google.com/search?igu=1&q=${encodeURIComponent(val)}`
+          : `https://cn.bing.com/search?q=${encodeURIComponent(val)}`;
+      }
+    }
+    urlBar.value = val;
+    frame.src = val;
+  };
+
+  body.querySelector('#chrome-refresh').addEventListener('click', () => {
+    frame.src = frame.src;
+  });
+
+  body.querySelector('#chrome-home').addEventListener('click', () => {
+    urlBar.value = displayUrl;
+    frame.src = homeUrl;
+  });
+
+  engineBtn.addEventListener('click', () => {
+    if (engine === 'google') {
+      engine = 'bing';
+      homeUrl = 'https://cn.bing.com';
+      displayUrl = 'https://cn.bing.com';
+      engineBtn.textContent = 'Google';
+    } else {
+      engine = 'google';
+      homeUrl = 'https://www.google.com/webhp?igu=1';
+      displayUrl = 'https://www.google.com';
+      engineBtn.textContent = L === 'zh' ? '切换必应' : 'Bing';
+    }
+    urlBar.value = displayUrl;
+    frame.src = homeUrl;
+  });
+
+  urlBar.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') navigateTo(urlBar.value);
   });
 }
 
@@ -1094,38 +1141,78 @@ public class MinaSocketGateway {
 function renderVSCode(body) {
   const keys = Object.keys(VSCODE_FILES);
   let active = keys[0];
+  let liveMode = false;
+
   const draw = () => {
+    if (liveMode) {
+      body.innerHTML = `
+        <div class="vscode-shell">
+          <div class="vscode-topbar">
+            <span style="font-size:11.5px;color:#aaa;">GitHub1s Live Mode</span>
+            <div class="vscode-search-pill">🔍 yangdeqiu/yangdeqiu.github.io</div>
+            <button id="vscode-mode-btn" style="background:#007acc;color:#fff;border:none;padding:2px 10px;border-radius:4px;font-size:11px;cursor:pointer;">← Local IDE</button>
+          </div>
+          <iframe src="https://github1s.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/README.md" style="flex:1;width:100%;border:none;background:#1e1e1e;" allow="clipboard-read; clipboard-write"></iframe>
+        </div>
+      `;
+      body.querySelector('#vscode-mode-btn').addEventListener('click', () => { liveMode = false; draw(); });
+      return;
+    }
+
     const f = VSCODE_FILES[active];
+    const numberedCode = f.isMd
+      ? f.html
+      : f.code.split('\n').map((line, i) => `<div style="display:flex;"><span style="width:34px;color:#858585;user-select:none;text-align:right;padding-right:14px;">${i + 1}</span><span>${escapeHtml(line) || ' '}</span></div>`).join('');
+
     body.innerHTML = `
       <div class="vscode-shell">
+        <div class="vscode-topbar">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cccccc;">
+            <img src="assets/themes/Yaru/apps/vscode.png" style="width:16px;height:16px;" alt="">
+            <span>File &nbsp; Edit &nbsp; View</span>
+          </div>
+          <div class="vscode-search-pill">🔍 yangdeqiu/yangdeqiu.github.io</div>
+          <button id="vscode-mode-btn" style="background:#3c3c3c;color:#dcdcdc;border:1px solid #555;padding:2px 9px;border-radius:4px;font-size:11px;cursor:pointer;" title="Try GitHub1s iframe">🌐 GitHub1s</button>
+        </div>
         <div class="vscode-main">
           <div class="vscode-activitybar">
-            <div class="vscode-act-icon active" title="Explorer">📄</div>
-            <div class="vscode-act-icon" title="Search">🔍</div>
-            <div class="vscode-act-icon" title="Source Control">🌿</div>
-            <div class="vscode-act-icon" title="Extensions">🧩</div>
+            <div class="vscode-act-icon active" title="Explorer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="vscode-act-icon" title="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <div class="vscode-act-icon" title="Source Control">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+            </div>
+            <div class="vscode-act-icon" title="Extensions">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
           </div>
           <div class="vscode-explorer">
             <div class="vscode-exp-header">EXPLORER</div>
             <div class="vscode-exp-root">▾ YANGDEQIU.GITHUB.IO</div>
+            <div class="vscode-file" style="opacity:0.7;">▸ .github</div>
+            <div class="vscode-file" style="opacity:0.7;">▸ assets</div>
             ${keys.map(k => `<div class="vscode-file ${k === active ? 'active' : ''}" data-file="${k}">${VSCODE_FILES[k].icon} ${k}</div>`).join('')}
           </div>
           <div class="vscode-editor-pane">
             <div class="vscode-tabs">
               <div class="vscode-tab">${f.icon} ${active} <span style="opacity:0.6;margin-left:6px;">×</span></div>
-              <a href="https://github.com/yangdeqiu/yangdeqiu.github.io/blob/HEAD/${active === 'README.md' ? 'README.md' : 'script.js'}" target="_blank" rel="noopener" style="color:#9cdcfe;font-size:11.5px;padding-right:12px;text-decoration:none;">↗ GitHub</a>
+              <a href="https://github.com/yangdeqiu/yangdeqiu.github.io" target="_blank" rel="noopener" style="color:#9cdcfe;font-size:11.5px;padding-right:12px;text-decoration:none;">↗ GitHub</a>
             </div>
             <div class="vscode-breadcrumb">yangdeqiu.github.io › ${active}</div>
-            <div class="vscode-editor ${f.isMd ? 'vscode-md' : ''}">${f.isMd ? f.html : escapeHtml(f.code)}</div>
+            <div class="vscode-editor ${f.isMd ? 'vscode-md' : ''}">${numberedCode}</div>
           </div>
         </div>
         <div class="vscode-statusbar">
-          <span>🌿 main* &nbsp;&nbsp; 0 errors, 0 warnings</span>
+          <span>🌿 main &nbsp;&nbsp; ⊗ 0 &nbsp; ⚠ 0</span>
           <span>UTF-8 &nbsp;&nbsp; ${f.lang}</span>
         </div>
       </div>
     `;
-    body.querySelectorAll('.vscode-file').forEach(el => {
+    body.querySelector('#vscode-mode-btn').addEventListener('click', () => { liveMode = true; draw(); });
+    body.querySelectorAll('.vscode-file[data-file]').forEach(el => {
       el.addEventListener('click', () => { active = el.dataset.file; draw(); });
     });
   };
@@ -1151,23 +1238,23 @@ function closeActivities() {
 
 function renderActivitiesGrid(query) {
   const apps = [
-    { id: 'about', label: t('app_about'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/><path d="M32 27l-10 8h3v9h5v-6h4v6h5v-9h3z" fill="none" stroke="#fff" stroke-width="2.5"/>' },
-    { id: 'experience', label: t('icon_exp'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
-    { id: 'projects', label: t('icon_projects'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
-    { id: 'skills', label: t('icon_skills'), icon: '<path d="M8 14c0-2.2 1.8-4 4-4h14l4 4h22c2.2 0 4 1.8 4 4v6H8V14z" fill="#E95420"/><rect x="6" y="18" width="52" height="36" rx="5" fill="#777"/>' },
-    { id: 'contact', label: t('icon_contact'), icon: '<rect x="13" y="8" width="38" height="48" rx="4" fill="#f5f5f5"/><path d="M44 26l5 5-16 16-6 1 1-6z" fill="#3b82f6"/>' },
-    { id: 'terminal', label: 'Terminal', icon: '<rect x="6" y="10" width="52" height="44" rx="8" fill="#4a4a4a"/><path d="M16 22l8 5-8 5" fill="none" stroke="#f5f5f5" stroke-width="3.2" stroke-linecap="round"/><line x1="27" y1="34" x2="38" y2="34" stroke="#f5f5f5" stroke-width="3.2" stroke-linecap="round"/>' },
-    { id: 'settings', label: t('app_settings'), icon: '<circle cx="32" cy="32" r="21" fill="none" stroke="#e6e6e6" stroke-width="4.5"/><circle cx="32" cy="32" r="8" fill="none" stroke="#dcdcdc" stroke-width="4"/>' },
-    { id: 'chrome', label: 'Google Chrome', icon: '<circle cx="32" cy="32" r="24" fill="#fbbc05"/><path d="M32 8A24 24 0 0 1 52.8 20H32z" fill="#ea4335"/><path d="M11.2 20A24 24 0 0 0 32 56l10.4-18H32z" fill="#34a853"/><circle cx="32" cy="32" r="11" fill="#fff"/><circle cx="32" cy="32" r="8.5" fill="#1a73e8"/>' },
-    { id: 'vscode', label: 'VS Code', icon: '<path d="M46.5 7.5L56 12v40l-9.5 4.5L21 37l-10 7.5-4.5-2.2V21.7L11 19.5 21 27z" fill="#007acc"/><path d="M46.5 7.5v49L56 52V12z" fill="#1f9cf0"/>' },
-    { id: 'trash', label: t('app_trash'), icon: '<path d="M16 14h32l-2 40H18z" fill="#c9c9c9"/><path d="M14 12h36v5H14z" fill="#9e9e9e"/><circle cx="32" cy="37" r="7" fill="#2e9e44"/>' }
+    { id: 'about', label: t('app_about'), img: 'assets/themes/Yaru/system/user-home.png' },
+    { id: 'experience', label: t('icon_exp'), img: 'assets/themes/Yaru/system/folder.png' },
+    { id: 'projects', label: t('icon_projects'), img: 'assets/themes/Yaru/system/folder.png' },
+    { id: 'skills', label: t('icon_skills'), img: 'assets/themes/Yaru/system/folder.png' },
+    { id: 'contact', label: t('icon_contact'), img: 'assets/themes/Yaru/apps/gedit.png' },
+    { id: 'terminal', label: 'Terminal', img: 'assets/themes/Yaru/apps/bash.png' },
+    { id: 'settings', label: t('app_settings'), img: 'assets/themes/Yaru/apps/gnome-control-center.png' },
+    { id: 'chrome', label: 'Google Chrome', img: 'assets/themes/Yaru/apps/chrome.png' },
+    { id: 'vscode', label: 'Visual Studio Code', img: 'assets/themes/Yaru/apps/vscode.png' },
+    { id: 'trash', label: t('app_trash'), img: 'assets/themes/Yaru/system/user-trash-full.png' }
   ];
   const q = query.trim().toLowerCase();
   const filtered = apps.filter(a => a.label.toLowerCase().includes(q) || a.id.includes(q));
   const grid = document.getElementById('activities-grid');
   grid.innerHTML = filtered.map(a => `
     <div class="activities-app" data-app="${a.id}">
-      <svg viewBox="0 0 64 64">${a.icon}</svg>
+      <img src="${a.img}" alt="${a.label}">
       <span>${a.label}</span>
     </div>
   `).join('');
