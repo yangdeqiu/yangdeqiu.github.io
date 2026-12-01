@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>打工人的一天 · Workday Switch</title>
+<style>
+  :root {
+    --bg: #f4efe6;
+    --bg-grad: #eae2d5;
+    --panel: #f9f6f0;
+    --panel-alt: #eee8dc;
+    --bezel-outer: #ddd4c5;
+    --bezel-inner: #c7bdb0;
+    --border: #d8cfc0;
+    --border-strong: #bfb4a2;
+    --ink: #24211c;
+    --ink-muted: #766d60;
+    --ink-faint: #9f9688;
+    --accent: #3d7a77;
+    --capsule-bg: #26231e;
+    --capsule-ink: #f6f1e7;
+    --capsule-border: #3d3830;
+    --btn-bg: #f4efe6;
+    --btn-hover: #eae2d5;
+    --btn-active-bg: #26231e;
+    --btn-active-ink: #f7f3eb;
+    --led: #e89b3c;
+    --shadow-panel: 0 18px 44px rgba(36, 30, 22, 0.08), 0 2px 6px rgba(36, 30, 22, 0.05);
+    --shadow-groove: inset 0 4px 12px rgba(18, 16, 14, 0.24), inset 0 1px 2px rgba(18, 16, 14, 0.28), 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: "SF Pro Display", "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background: radial-gradient(120% 90% at 50% 0%, var(--bg) 0%, var(--bg-grad) 100%);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: min(960px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Top Brand & Title */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 0 4px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px 5px 9px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    font-family: "SF Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    user-select: none;
+  }
+
+  .brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--led);
+    box-shadow: 0 0 8px var(--led);
+    flex-shrink: 0;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: clamp(18px, 2.6vw, 23px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .title-sub {
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .spec-tag {
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  /* Main Industrial Instrument Chassis */
+  .chassis {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: clamp(16px, 2.8vw, 28px);
+    box-shadow: var(--shadow-panel);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+  }
+
+  /* Scale Ruler above Groove */
+  .ruler {
+    position: relative;
+    height: 16px;
+    margin: 0 8px -8px;
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .ruler-tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .ruler-tick::after {
+    content: "";
+    width: 1px;
+    height: 4px;
+    background: var(--border-strong);
+  }
+
+  .ruler-tick.seam::after {
+    height: 5px;
+    background: var(--ink-muted);
+    opacity: 0.55;
+  }
+
+  /* Recessed Industrial Pill Groove */
+  .groove-shell {
+    padding: clamp(6px, 1vw, 10px);
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--bezel-inner) 0%, var(--bezel-outer) 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-groove);
+    position: relative;
+  }
+
+  .track-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 176 / 50;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #14171d;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+
+  .track-stage.dragging {
+    cursor: grabbing;
+  }
+
+  #glCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  /* Time Capsule Row (no backdrop-filter on moving elements) */
+  .capsule-rail {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    margin-top: -8px;
+    padding: 0 clamp(6px, 1vw, 10px);
+    pointer-events: none;
+  }
+
+  .capsule-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .time-capsule {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--capsule-bg);
+    color: var(--capsule-ink);
+    border: 1px solid var(--capsule-border);
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    will-change: transform;
+    white-space: nowrap;
+  }
+
+  .time-capsule::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    background: var(--capsule-bg);
+    border-left: 1px solid var(--capsule-border);
+    border-top: 1px solid var(--capsule-border);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .capsule-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #6cf5ec;
+    box-shadow: 0 0 6px #6cf5ec;
+    flex-shrink: 0;
+  }
+
+  /* 5 Period Buttons */
+  .period-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .period-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 9px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    position: relative;
+  }
+
+  .period-btn:hover {
+    background: var(--btn-hover);
+    border-color: var(--border-strong);
+  }
+
+  .period-btn:active {
+    transform: scale(0.985);
+  }
+
+  .period-btn.active {
+    background: var(--btn-active-bg);
+    color: var(--btn-active-ink);
+    border-color: var(--btn-active-bg);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .period-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    opacity: 0.68;
+  }
+
+  .period-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+  }
+
+  .period-btn.active .period-led {
+    background: #6cf5ec;
+    opacity: 1;
+    box-shadow: 0 0 7px #6cf5ec;
+  }
+
+  .period-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Bottom Telemetry + Controls Deck */
+  .deck {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .readout {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .readout-k {
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+
+  .readout-v {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readout-sub {
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .battery-bar {
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .battery-fill {
+    height: 100%;
+    width: 80%;
+    border-radius: 999px;
+    background: var(--accent);
+    transform-origin: left center;
+  }
+
+  /* Sound / Loop Buttons */
+  .utility-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .util-btn {
+    appearance: none;
+    min-width: 84px;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 9px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  }
+
+  .util-btn:hover {
+    background: var(--btn-hover);
+    border-color: var(--border-strong);
+  }
+
+  .util-btn:active {
+    transform: scale(0.97);
+  }
+
+  .util-btn.on {
+    background: var(--btn-active-bg);
+    color: var(--btn-active-ink);
+    border-color: var(--btn-active-bg);
+  }
+
+  .util-icon-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .util-btn svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .util-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.3;
+  }
+
+  .util-btn.on .util-led {
+    background: #6cf5ec;
+    opacity: 1;
+    box-shadow: 0 0 7px #6cf5ec;
+  }
+
+  @media (max-width: 780px) {
+    .period-row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .period-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+    }
+    .period-label {
+      font-size: 11px;
+    }
+    .deck {
+      grid-template-columns: 1fr;
+    }
+    .readouts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .utility-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .spec-tag {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-pill"><span class="brand-dot" id="brandDot"></span>SUPERMATAFLY</span>
+      <div class="title-wrap">
+        <h1>打工人的一天</h1>
+        <span class="title-sub">· Workday Switch</span>
+      </div>
+    </div>
+    <div class="spec-tag">OPTICAL LENS · 176×50</div>
+  </header>
+
+  <section class="chassis" aria-label="Workday Switch">
+    <div class="ruler" aria-hidden="true">
+      <span class="ruler-tick" style="left:14.205%">07:00</span>
+      <span class="ruler-tick seam" style="left:27.841%">08:15</span>
+      <span class="ruler-tick seam" style="left:42.045%">09:30</span>
+      <span class="ruler-tick seam" style="left:57.955%">18:00</span>
+      <span class="ruler-tick seam" style="left:72.159%">19:45</span>
+      <span class="ruler-tick" style="left:85.795%">23:30</span>
+    </div>
+
+    <div class="groove-shell">
+      <div class="track-stage" id="trackStage" role="slider" aria-label="时间轨道" aria-valuemin="0" aria-valuemax="100" aria-valuenow="7" tabindex="0">
+        <canvas id="glCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="capsule-rail">
+      <div class="capsule-inner" id="capsuleRail">
+        <div class="time-capsule" id="timeCapsule">
+          <span class="capsule-dot" id="capsuleDot"></span>
+          <span id="timeText">07:28</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="period-row" id="periodRow" aria-label="五个时段">
+      <button type="button" class="period-btn active" data-idx="0">
+        <span class="period-meta"><span>01 · 07:00</span><span class="period-led"></span></span>
+        <span class="period-label">早晨公寓</span>
+      </button>
+      <button type="button" class="period-btn" data-idx="1">
+        <span class="period-meta"><span>02 · 08:45</span><span class="period-led"></span></span>
+        <span class="period-label">早高峰地铁</span>
+      </button>
+      <button type="button" class="period-btn" data-idx="2">
+        <span class="period-meta"><span>03 · 13:30</span><span class="period-led"></span></span>
+        <span class="period-label">工位</span>
+      </button>
+      <button type="button" class="period-btn" data-idx="3">
+        <span class="period-meta"><span>04 · 18:50</span><span class="period-led"></span></span>
+        <span class="period-label">晚高峰地铁</span>
+      </button>
+      <button type="button" class="period-btn" data-idx="4">
+        <span class="period-meta"><span>05 · 22:00</span><span class="period-led"></span></span>
+        <span class="period-label">夜晚公寓</span>
+      </button>
+    </nav>
+
+    <div class="deck">
+      <div class="readouts">
+        <div class="readout">
+          <span class="readout-k">SCENE · 阶段</span>
+          <span class="readout-v" id="rdScene">早晨公寓</span>
+          <span class="readout-sub" id="rdSceneSub">01 / 05 · 清晨唤醒</span>
+        </div>
+        <div class="readout">
+          <span class="readout-k">BATTERY · 电量</span>
+          <span class="readout-v" id="rdEnergy">86%</span>
+          <div class="battery-bar"><div class="battery-fill" id="rdEnergyBar"></div></div>
+        </div>
+        <div class="readout">
+          <span class="readout-k">TRUTH · 镜内真相</span>
+          <span class="readout-v" id="rdTruth">热咖啡与晨光</span>
+          <span class="readout-sub" id="rdTruthSub">表面: 闹钟催命</span>
+        </div>
+        <div class="readout">
+          <span class="readout-k">OPTICS · 透镜</span>
+          <span class="readout-v" id="rdOptics">X 034.0</span>
+          <span class="readout-sub" id="rdOpticsSub">1.16× · 平场 68%</span>
+        </div>
+      </div>
+
+      <div class="utility-btns">
+        <button type="button" class="util-btn" id="btnSound" aria-pressed="false">
+          <span class="util-icon-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path id="sndWave1" d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path id="sndWave2" d="M19 5a9.5 9.5 0 0 1 0 14"></path>
+            </svg>
+            <span class="util-led"></span>
+          </span>
+          <span id="sndLabel">声音 关</span>
+        </button>
+        <button type="button" class="util-btn" id="btnLoop" aria-pressed="false">
+          <span class="util-icon-row">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span class="util-led"></span>
+          </span>
+          <span id="loopLabel">循环 关</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const W = 176;
+  const H = 50;
+  const R = 25;
+  const MIN_X = 25;
+  const MAX_X = 151;
+  const SEAMS = [49, 74, 102, 127];
+  const FLOOR_Y = 42;
+
+  const SCENES = [
+    { name: '早晨公寓', sub: '01 / 05 · 清晨唤醒', truth: '热咖啡与晨光', real: '表面: 闹钟催命', targetX: 34, startX: 25, endX: 49, startMin: 420, endMin: 495 },
+    { name: '早高峰地铁', sub: '02 / 05 · 城市脉动', truth: '耳机里的星空', real: '表面: 挤在车门边', targetX: 61.5, startX: 49, endX: 74, startMin: 495, endMin: 570 },
+    { name: '开放工位', sub: '03 / 05 · 专注与摸鱼', truth: '屏幕里的宇宙', real: '表面: 改第8版PPT', targetX: 88, startX: 74, endX: 102, startMin: 570, endMin: 1080 },
+    { name: '晚高峰地铁', sub: '04 / 05 · 落日归途', truth: '橘色晚霞治愈', real: '表面: 站着放空', targetX: 114.5, startX: 102, endX: 127, startMin: 1080, endMin: 1185 },
+    { name: '夜晚公寓', sub: '05 / 05 · 终于自由', truth: '暖灯、猫与热茶', real: '表面: 深夜独居', targetX: 141, startX: 127, endX: 151, startMin: 1185, endMin: 1410 }
+  ];
+
+  const REAL_BUF = new Uint8Array(W * H * 4);
+  const TRUTH_BUF = new Uint8Array(W * H * 4);
+
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  function getSceneIndex(x) {
+    if (x < SEAMS[0]) return 0;
+    if (x < SEAMS[1]) return 1;
+    if (x < SEAMS[2]) return 2;
+    if (x < SEAMS[3]) return 3;
+    return 4;
+  }
+
+  function getMinutesAtX(x) {
+    const cx = clamp(x, MIN_X, MAX_X);
+    const idx = getSceneIndex(cx);
+    const sc = SCENES[idx];
+    const t = clamp((cx - sc.startX) / (sc.endX - sc.startX), 0, 1);
+    return lerp(sc.startMin, sc.endMin, t);
+  }
+
+  function formatTime(totalMin) {
+    const m = Math.round(totalMin);
+    const hh = Math.floor(m / 60) % 24;
+    const mm = m % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+
+  function getBatteryAtX(x) {
+    const pts = [[25, 88], [49, 82], [74, 72], [88, 56], [102, 24], [122, 15], [134, 24], [151, 44]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (x <= pts[i + 1][0]) {
+        const t = clamp((x - pts[i][0]) / (pts[i + 1][0] - pts[i][0]), 0, 1);
+        return Math.round(lerp(pts[i][1], pts[i + 1][1], t));
+      }
+    }
+    return 44;
+  }
+
+  const THEME_KEYS = [
+    { x: 25, bg: [245, 240, 230], bgGrad: [234, 226, 213], panel: [250, 247, 240], panelAlt: [239, 232, 220], bezelO: [223, 214, 198], bezelI: [200, 189, 173], border: [217, 207, 191], borderS: [192, 180, 162], ink: [36, 33, 28], inkM: [118, 109, 96], inkF: [160, 150, 136], accent: [61, 132, 128], capBg: [38, 35, 30], capInk: [246, 241, 231], capBd: [64, 59, 50], btnBg: [244, 239, 230], btnHov: [234, 226, 213], btnAct: [38, 35, 30], btnActI: [247, 243, 235], led: [236, 159, 64] },
+    { x: 61.5, bg: [236, 240, 245], bgGrad: [223, 229, 237], panel: [246, 248, 251], panelAlt: [231, 236, 242], bezelO: [209, 217, 226], bezelI: [184, 194, 207], border: [203, 212, 223], borderS: [176, 188, 202], ink: [28, 34, 42], inkM: [98, 109, 124], inkF: [142, 153, 168], accent: [56, 128, 168], capBg: [30, 37, 47], capInk: [239, 244, 250], capBd: [54, 65, 80], btnBg: [238, 242, 247], btnHov: [226, 232, 240], btnAct: [30, 37, 47], btnActI: [240, 245, 251], led: [88, 198, 218] },
+    { x: 88, bg: [242, 243, 238], bgGrad: [231, 233, 226], panel: [249, 249, 246], panelAlt: [236, 238, 231], bezelO: [216, 219, 210], bezelI: [192, 196, 185], border: [209, 213, 203], borderS: [182, 187, 175], ink: [33, 36, 31], inkM: [107, 113, 102], inkF: [150, 156, 144], accent: [72, 134, 108], capBg: [34, 38, 33], capInk: [244, 245, 240], capBd: [59, 65, 57], btnBg: [242, 243, 238], btnHov: [232, 234, 227], btnAct: [34, 38, 33], btnActI: [245, 246, 241], led: [108, 214, 164] },
+    { x: 114.5, bg: [238, 227, 216], bgGrad: [225, 209, 195], panel: [246, 238, 230], panelAlt: [232, 220, 207], bezelO: [214, 198, 183], bezelI: [190, 171, 155], border: [208, 191, 175], borderS: [182, 162, 145], ink: [44, 33, 27], inkM: [124, 103, 91], inkF: [162, 141, 128], accent: [196, 102, 74], capBg: [46, 34, 29], capInk: [248, 238, 229], capBd: [78, 59, 51], btnBg: [239, 229, 219], btnHov: [228, 215, 202], btnAct: [46, 34, 29], btnActI: [249, 240, 232], led: [242, 136, 92] },
+    { x: 124.5, bg: [218, 205, 196], bgGrad: [201, 186, 178], panel: [228, 218, 210], panelAlt: [213, 201, 193], bezelO: [190, 176, 168], bezelI: [162, 148, 141], border: [185, 171, 163], borderS: [158, 143, 136], ink: [40, 32, 30], inkM: [106, 91, 86], inkF: [138, 123, 118], accent: [168, 102, 126], capBg: [38, 33, 42], capInk: [242, 236, 232], capBd: [68, 60, 74], btnBg: [221, 210, 202], btnHov: [209, 196, 188], btnAct: [38, 33, 42], btnActI: [243, 238, 234], led: [210, 142, 232] },
+    { x: 132.5, bg: [36, 39, 52], bgGrad: [26, 29, 40], panel: [43, 47, 62], panelAlt: [34, 38, 51], bezelO: [54, 59, 77], bezelI: [24, 27, 38], border: [58, 64, 84], borderS: [75, 82, 106], ink: [232, 229, 221], inkM: [154, 160, 178], inkF: [115, 122, 142], accent: [122, 214, 210], capBg: [22, 25, 34], capInk: [238, 235, 227], capBd: [72, 80, 106], btnBg: [38, 42, 56], btnHov: [48, 53, 70], btnAct: [232, 229, 221], btnActI: [26, 29, 40], led: [169, 152, 255] },
+    { x: 151, bg: [25, 28, 39], bgGrad: [17, 19, 28], panel: [32, 36, 49], panelAlt: [25, 29, 40], bezelO: [44, 49, 66], bezelI: [16, 19, 27], border: [48, 54, 72], borderS: [66, 74, 98], ink: [239, 236, 228], inkM: [158, 164, 184], inkF: [114, 121, 142], accent: [114, 226, 220], capBg: [17, 20, 28], capInk: [244, 240, 232], capBd: [64, 72, 98], btnBg: [28, 32, 44], btnHov: [38, 43, 59], btnAct: [238, 235, 226], btnActI: [20, 23, 32], led: [169, 152, 255] }
+  ];
+
+  const rootStyle = document.documentElement.style;
+  let lastThemeX = -999;
+
+  function rgbStr(a, b, t) {
+    return `rgb(${Math.round(lerp(a[0], b[0], t))},${Math.round(lerp(a[1], b[1], t))},${Math.round(lerp(a[2], b[2], t))})`;
+  }
+
+  function applyThemeForX(x) {
+    if (Math.abs(x - lastThemeX) < 0.04) return;
+    lastThemeX = x;
+    let i = 0;
+    while (i < THEME_KEYS.length - 2 && x > THEME_KEYS[i + 1].x) i++;
+    const a = THEME_KEYS[i];
+    const b = THEME_KEYS[i + 1];
+    const rawT = clamp((x - a.x) / (b.x - a.x), 0, 1);
+    const t = rawT * rawT * (3 - 2 * rawT);
+    const inkT = (a.x === 124.5) ? smoothstep(0.32, 0.68, rawT) : t;
+
+    rootStyle.setProperty('--bg', rgbStr(a.bg, b.bg, t));
+    rootStyle.setProperty('--bg-grad', rgbStr(a.bgGrad, b.bgGrad, t));
+    rootStyle.setProperty('--panel', rgbStr(a.panel, b.panel, t));
+    rootStyle.setProperty('--panel-alt', rgbStr(a.panelAlt, b.panelAlt, t));
+    rootStyle.setProperty('--bezel-outer', rgbStr(a.bezelO, b.bezelO, t));
+    rootStyle.setProperty('--bezel-inner', rgbStr(a.bezelI, b.bezelI, t));
+    rootStyle.setProperty('--border', rgbStr(a.border, b.border, t));
+    rootStyle.setProperty('--border-strong', rgbStr(a.borderS, b.borderS, t));
+    rootStyle.setProperty('--ink', rgbStr(a.ink, b.ink, inkT));
+    rootStyle.setProperty('--ink-muted', rgbStr(a.inkM, b.inkM, inkT));
+    rootStyle.setProperty('--ink-faint', rgbStr(a.inkF, b.inkF, inkT));
+    rootStyle.setProperty('--accent', rgbStr(a.accent, b.accent, t));
+    rootStyle.setProperty('--capsule-bg', rgbStr(a.capBg, b.capBg, t));
+    rootStyle.setProperty('--capsule-ink', rgbStr(a.capInk, b.capInk, inkT));
+    rootStyle.setProperty('--capsule-border', rgbStr(a.capBd, b.capBd, t));
+    rootStyle.setProperty('--btn-bg', rgbStr(a.btnBg, b.btnBg, t));
+    rootStyle.setProperty('--btn-hover', rgbStr(a.btnHov, b.btnHov, t));
+    rootStyle.setProperty('--btn-active-bg', rgbStr(a.btnAct, b.btnAct, inkT));
+    rootStyle.setProperty('--btn-active-ink', rgbStr(a.btnActI, b.btnActI, inkT));
+    rootStyle.setProperty('--led', rgbStr(a.led, b.led, t));
+  }
+
+  function pset(buf, x, y, r, g, b, a) {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= W || iy < 0 || iy >= H) return;
+    const o = (iy * W + ix) << 2;
+    buf[o] = r; buf[o + 1] = g; buf[o + 2] = b; buf[o + 3] = a;
+  }
+
+  function pblend(buf, x, y, r, g, b, alpha) {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= W || iy < 0 || iy >= H || alpha <= 0) return;
+    const o = (iy * W + ix) << 2;
+    const inv = 1 - alpha;
+    buf[o] = (buf[o] * inv + r * alpha) | 0;
+    buf[o + 1] = (buf[o + 1] * inv + g * alpha) | 0;
+    buf[o + 2] = (buf[o + 2] * inv + b * alpha) | 0;
+  }
+
+  function padd(buf, x, y, r, g, b, alpha) {
+    const ix = x | 0;
+    const iy = y | 0;
+    if (ix < 0 || ix >= W || iy < 0 || iy >= H || alpha <= 0) return;
+    const o = (iy * W + ix) << 2;
+    const nr = buf[o] + r * alpha;
+    const ng = buf[o + 1] + g * alpha;
+    const nb = buf[o + 2] + b * alpha;
+    buf[o] = nr > 255 ? 255 : nr | 0;
+    buf[o + 1] = ng > 255 ? 255 : ng | 0;
+    buf[o + 2] = nb > 255 ? 255 : nb | 0;
+  }
+
+  function fillRect(buf, x, y, w, h, r, g, b, a) {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(W, (x + w) | 0);
+    const y1 = Math.min(H, (y + h) | 0);
+    for (let py = y0; py < y1; py++) {
+      let o = (py * W + x0) << 2;
+      for (let px = x0; px < x1; px++) {
+        buf[o] = r; buf[o + 1] = g; buf[o + 2] = b; buf[o + 3] = a;
+        o += 4;
+      }
+    }
+  }
+
+  function fillRectBlend(buf, x, y, w, h, r, g, b, alpha) {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(W, (x + w) | 0);
+    const y1 = Math.min(H, (y + h) | 0);
+    const inv = 1 - alpha;
+    const ra = r * alpha, ga = g * alpha, ba = b * alpha;
+    for (let py = y0; py < y1; py++) {
+      let o = (py * W + x0) << 2;
+      for (let px = x0; px < x1; px++) {
+        buf[o] = (buf[o] * inv + ra) | 0;
+        buf[o + 1] = (buf[o + 1] * inv + ga) | 0;
+        buf[o + 2] = (buf[o + 2] * inv + ba) | 0;
+        o += 4;
+      }
+    }
+  }
+
+  function gradRectV(buf, x, y, w, h, r1, g1, b1, r2, g2, b2, a) {
+    const x0 = Math.max(0, x | 0);
+    const y0 = Math.max(0, y | 0);
+    const x1 = Math.min(W, (x + w) | 0);
+    const y1 = Math.min(H, (y + h) | 0);
+    const denom = Math.max(1, h - 1);
+    for (let py = y0; py < y1; py++) {
+      const t = clamp((py - y) / denom, 0, 1);
+      const r = (r1 + (r2 - r1) * t) | 0;
+      const g = (g1 + (g2 - g1) * t) | 0;
+      const b = (b1 + (b2 - b1) * t) | 0;
+      let o = (py * W + x0) << 2;
+      for (let px = x0; px < x1; px++) {
+        buf[o] = r; buf[o + 1] = g; buf[o + 2] = b; buf[o + 3] = a;
+        o += 4;
+      }
+    }
+  }
+
+  function drawGlowCircle(buf, cx, cy, rad, r, g, b, maxAlpha) {
+    const x0 = Math.max(0, Math.floor(cx - rad));
+    const y0 = Math.max(0, Math.floor(cy - rad));
+    const x1 = Math.min(W - 1, Math.ceil(cx + rad));
+    const y1 = Math.min(H - 1, Math.ceil(cy + rad));
+    const rr = rad * rad;
+    for (let py = y0; py <= y1; py++) {
+      const dy = py - cy;
+      for (let px = x0; px <= x1; px++) {
+        const dx = px - cx;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < rr) {
+          const f = 1 - Math.sqrt(d2) / rad;
+          padd(buf, px, py, r, g, b, f * f * maxAlpha);
+        }
+      }
+    }
+  }
+
+  function drawLine(buf, x0, y0, x1, y1, r, g, b, a) {
+    let ix0 = x0 | 0, iy0 = y0 | 0, ix1 = x1 | 0, iy1 = y1 | 0;
+    const dx = Math.abs(ix1 - ix0), sx = ix0 < ix1 ? 1 : -1;
+    const dy = -Math.abs(iy1 - iy0), sy = iy0 < iy1 ? 1 : -1;
+    let err = dx + dy;
+    for (let k = 0; k < 256; k++) {
+      pset(buf, ix0, iy0, r, g, b, a);
+      if (ix0 === ix1 && iy0 === iy1) break;
+      const e2 = err << 1;
+      if (e2 >= dy) { err += dy; ix0 += sx; }
+      if (e2 <= dx) { err += dx; iy0 += sy; }
+    }
+  }
+
+  function drawSlantBeam(buf, topX, topY, botY, topW, slant, r, g, b, alpha) {
+    const span = Math.max(1, botY - topY);
+    for (let py = topY; py <= botY; py++) {
+      const t = (py - topY) / span;
+      const sx = Math.floor(topX + t * slant);
+      const sw = Math.floor(topW + t * 8);
+      const a = alpha * (1 - t * 0.45);
+      for (let px = sx; px < sx + sw; px++) {
+        padd(buf, px, py, r, g, b, a);
+      }
+    }
+  }
+
+  function drawHero(buf, isTruth, hx, facing, walkPhase, moveBlend, time, sceneIdx) {
+    const cx = Math.round(hx);
+    const stride = Math.sin(walkPhase) * moveBlend;
+    const bob = moveBlend > 0.15 ? (Math.abs(Math.sin(walkPhase)) > 0.68 ? -1 : 0) : 0;
+    const by = FLOOR_Y - 1 + bob;
+
+    const inkR = 26, inkG = 28, inkB = 38;
+    const hairR = isTruth ? 42 : 52, hairG = isTruth ? 46 : 54, hairB = isTruth ? 72 : 60;
+    const skinR = isTruth ? 248 : 210, skinG = isTruth ? 204 : 185, skinB = isTruth ? 174 : 168;
+    const coatR = isTruth ? 62 : 95, coatG = isTruth ? 128 : 104, coatB = isTruth ? 168 : 112;
+    const coatHiR = isTruth ? 96 : 118, coatHiG = isTruth ? 172 : 126, coatHiB = isTruth ? 214 : 134;
+    const shirtR = isTruth ? 250 : 210, shirtG = isTruth ? 244 : 210, shirtB = isTruth ? 232 : 212;
+    const scarfR = isTruth ? 242 : 122, scarfG = isTruth ? 116 : 120, scarfB = isTruth ? 94 : 118;
+    const pantR = isTruth ? 44 : 62, pantG = isTruth ? 52 : 66, pantB = isTruth ? 76 : 72;
+    const shoeR = isTruth ? 236 : 155, shoeG = isTruth ? 232 : 155, shoeB = isTruth ? 226 : 158;
+    const bagR = isTruth ? 186 : 96, bagG = isTruth ? 112 : 86, bagB = isTruth ? 64 : 78;
+
+    const dir = facing >= 0 ? 1 : -1;
+    fillRectBlend(buf, cx - 4, FLOOR_Y, 9, 2, 12, 14, 22, 0.34);
+
+    const stepL = Math.round(stride * 2.1);
+    const stepR = -stepL;
+    const lx = cx - 2 + stepL;
+    const rx = cx + 1 + stepR;
+
+    fillRect(buf, lx, by - 6, 2, 5, pantR, pantG, pantB, 255);
+    fillRect(buf, lx, by - 1, 2, 2, shoeR, shoeG, shoeB, 255);
+    pset(buf, lx + dir, by, shoeR, shoeG, shoeB, 255);
+
+    fillRect(buf, rx, by - 6, 2, 5, pantR - 6, pantG - 6, pantB - 6, 255);
+    fillRect(buf, rx, by - 1, 2, 2, shoeR - 14, shoeG - 14, shoeB - 14, 255);
+    pset(buf, rx + dir, by, shoeR - 14, shoeG - 14, shoeB - 14, 255);
+
+    fillRect(buf, cx - 3, by - 13, 7, 7, coatR, coatG, coatB, 255);
+    fillRect(buf, cx - 3, by - 13, 3, 2, coatHiR, coatHiG, coatHiB, 255);
+    fillRect(buf, cx + (dir > 0 ? 0 : -1), by - 13, 2, 4, shirtR, shirtG, shirtB, 255);
+    fillRect(buf, cx - 2, by - 13, 5, 2, scarfR, scarfG, scarfB, 255);
+    pset(buf, cx + dir, by - 11, scarfR, scarfG, scarfB, 255);
+
+    const bagX = dir > 0 ? cx - 5 : cx + 3;
+    fillRect(buf, bagX, by - 10, 3, 4, bagR, bagG, bagB, 255);
+    pset(buf, bagX + 1, by - 9, isTruth ? 245 : 140, isTruth ? 200 : 138, isTruth ? 110 : 130, 255);
+    pset(buf, cx - dir * 2, by - 11, bagR, bagG, bagB, 255);
+    pset(buf, cx - dir, by - 10, bagR, bagG, bagB, 255);
+    pset(buf, cx, by - 9, bagR, bagG, bagB, 255);
+
+    const armSwing = Math.round(-stride * 1.4);
+    fillRect(buf, cx - 4, by - 12 + armSwing, 1, 5, coatR - 10, coatG - 10, coatB - 10, 255);
+    pset(buf, cx - 4, by - 7 + armSwing, skinR, skinG, skinB, 255);
+    fillRect(buf, cx + 4, by - 12 - armSwing, 1, 5, coatHiR, coatHiG, coatHiB, 255);
+    pset(buf, cx + 4, by - 7 - armSwing, skinR, skinG, skinB, 255);
+
+    fillRect(buf, cx - 2, by - 19, 6, 5, skinR, skinG, skinB, 255);
+    fillRect(buf, cx - 3, by - 21, 7, 3, hairR, hairG, hairB, 255);
+    fillRect(buf, cx - 3, by - 19, 2, 3, hairR, hairG, hairB, 255);
+    if (dir < 0) fillRect(buf, cx + 2, by - 19, 2, 3, hairR, hairG, hairB, 255);
+    if (isTruth) fillRect(buf, cx - 2, by - 20, 3, 1, 98, 114, 168, 255);
+
+    const blink = ((time * 0.72) % 4.3) > 4.16;
+    const eyeY = by - 17;
+    if (!blink) {
+      const ex1 = dir > 0 ? cx + 1 : cx - 1;
+      const ex2 = dir > 0 ? cx + 3 : cx - 2;
+      pset(buf, ex1, eyeY, inkR, inkG, inkB, 255);
+      if (ex2 !== ex1) pset(buf, ex2, eyeY, inkR, inkG, inkB, 255);
+    } else {
+      pset(buf, cx + dir, eyeY, inkR + 40, inkG + 30, inkB + 25, 255);
+    }
+    if (isTruth) pblend(buf, cx + (dir > 0 ? 2 : -1), by - 16, 245, 128, 126, 0.55);
+
+    const hpX = dir > 0 ? cx - 2 : cx + 3;
+    if (isTruth) {
+      pset(buf, hpX, by - 17, 108, 245, 236, 255);
+      pset(buf, hpX, by - 16, 169, 152, 255, 255);
+      pset(buf, cx, by - 21, 130, 230, 245, 255);
+      if (sceneIdx === 1 || sceneIdx === 3 || sceneIdx === 4) {
+        const nt = (time * 1.4) % 1;
+        const ny = Math.round(by - 23 - nt * 6);
+        const nx = cx + Math.round(Math.sin(time * 3.1) * 3) + 4;
+        const fade = Math.sin(nt * Math.PI);
+        padd(buf, nx, ny, 108, 245, 236, fade * 0.9);
+        padd(buf, nx + 1, ny - 1, 169, 152, 255, fade * 0.85);
+        padd(buf, nx + 1, ny, 169, 152, 255, fade * 0.7);
+      }
+    } else {
+      pset(buf, hpX, by - 17, 74, 78, 86, 255);
+      pset(buf, hpX, by - 16, 62, 66, 74, 255);
+    }
+  }
+
+  function drawCloud(buf, x, y, w, r, g, b, alpha) {
+    fillRectBlend(buf, x, y, w, 2, r, g, b, alpha);
+    fillRectBlend(buf, x + 2, y - 1, Math.max(2, w - 4), 1, r, g, b, alpha * 0.9);
+    fillRectBlend(buf, x + 1, y + 2, Math.max(2, w - 2), 1, r, g, b, alpha * 0.55);
+  }
+
+  function drawSkyline(buf, winX, winY, winW, winH, scrollX, isNight, isTruth, litStrength) {
+    const heights = [9, 14, 7, 17, 11, 15, 8, 13, 18, 10, 12, 16, 9, 14, 11, 15];
+    const widths  = [6,  8, 5,  9,  7,  8, 6,  7,  9,  6,  8,  7, 6,  8,  7,  8];
+    const baseR = isNight ? (isTruth ? 24 : 34) : (isTruth ? 128 : 135);
+    const baseG = isNight ? (isTruth ? 28 : 38) : (isTruth ? 136 : 140);
+    const baseB = isNight ? (isTruth ? 54 : 46) : (isTruth ? 168 : 148);
+    let cursor = -((scrollX % 114 + 114) % 114);
+    let bi = 0;
+    while (cursor < winW + 12) {
+      const bw = widths[bi % widths.length];
+      const bh = Math.min(winH - 2, heights[bi % heights.length]);
+      const bx0 = winX + Math.floor(cursor);
+      const by0 = winY + winH - bh;
+      for (let py = by0; py < winY + winH; py++) {
+        for (let px = bx0; px < bx0 + bw; px++) {
+          if (px >= winX && px < winX + winW && py >= winY && py < winY + winH) {
+            pset(buf, px, py, baseR, baseG, baseB, 140);
+            if (litStrength > 0.05 && ((px - bx0) % 2 === 1) && ((py - by0) % 2 === 1)) {
+              const hash = ((bi * 31 + px * 17 + py * 13) & 15);
+              if (hash < Math.floor(litStrength * 11)) {
+                const warm = (hash & 3) !== 0;
+                if (isTruth) pset(buf, px, py, warm ? 255 : 118, warm ? 216 : 238, warm ? 122 : 246, 140);
+                else pset(buf, px, py, 168, 172, 178, 140);
+              }
+            }
+          }
+        }
+      }
+      cursor += bw + 1;
+      bi++;
+    }
+  }
+
+  function drawSteam(buf, x, y, time, isTruth) {
+    for (let i = 0; i < 4; i++) {
+      const ph = (time * 1.15 + i * 0.25) % 1;
+      const sy = Math.round(y - ph * 6);
+      const sx = Math.round(x + Math.sin(time * 2.8 + i * 1.7) * 1.1);
+      const a = Math.sin(ph * Math.PI) * (isTruth ? 0.65 : 0.32);
+      padd(buf, sx, sy, isTruth ? 255 : 210, isTruth ? 242 : 212, isTruth ? 218 : 218, a);
+    }
+  }
+
+  function renderMorningApt(buf, isTruth, camX, time, prog) {
+    if (isTruth) {
+      gradRectV(buf, 0, 0, W, 33, 214, 178, 138, 194, 150, 110, 140);
+      fillRect(buf, 0, 33, W, 9, 162, 118, 82, 140);
+      fillRect(buf, 0, 33, W, 1, 134, 94, 62, 140);
+    } else {
+      gradRectV(buf, 0, 0, W, 33, 184, 182, 178, 164, 162, 158, 140);
+      fillRect(buf, 0, 33, W, 9, 134, 132, 128, 140);
+      fillRect(buf, 0, 33, W, 1, 112, 110, 108, 140);
+    }
+    gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, isTruth ? 156 : 108, isTruth ? 112 : 106, isTruth ? 78 : 102, isTruth ? 118 : 88, isTruth ? 82 : 86, isTruth ? 54 : 84, 140);
+    for (let py = FLOOR_Y + 2; py < H; py += 3) fillRectBlend(buf, 0, py, W, 1, 30, 18, 10, 0.18);
+
+    const bedX = 8 - camX;
+    fillRect(buf, bedX, 27, 4, 15, isTruth ? 128 : 90, isTruth ? 82 : 84, isTruth ? 52 : 78, 200);
+    fillRect(buf, bedX + 3, 35, 25, 7, isTruth ? 142 : 98, isTruth ? 94 : 92, isTruth ? 62 : 88, 200);
+    fillRect(buf, bedX + 4, 33, 23, 3, 244, 238, 228, 200);
+    fillRect(buf, bedX + 4, 31, 6, 3, 252, 246, 238, 200);
+    fillRect(buf, bedX + 9, 32, 19, 6, isTruth ? 236 : 128, isTruth ? 114 : 126, isTruth ? 92 : 128, 200);
+    if (isTruth) fillRect(buf, bedX + 9, 32, 19, 2, 250, 168, 124, 200);
+
+    const nsX = 39 - camX;
+    fillRect(buf, nsX, 34, 9, 8, isTruth ? 148 : 96, isTruth ? 102 : 92, isTruth ? 66 : 88, 200);
+    fillRect(buf, nsX + 2, 31, 5, 3, 36, 40, 48, 255);
+    if (((time * 2.2) % 1) < 0.65) fillRect(buf, nsX + 3, 32, 3, 1, isTruth ? 255 : 220, isTruth ? 186 : 100, isTruth ? 72 : 90, 255);
+
+    const winX = 52 - camX, winY = 6, winW = 42, winH = 22;
+    if (isTruth) {
+      gradRectV(buf, winX, winY, winW, winH, 92, 178, 244, 255, 194, 124, 140);
+      drawGlowCircle(buf, winX + 28, winY + 14 - prog * 3, 7, 255, 232, 152, 0.85);
+      fillRect(buf, winX + 26, winY + 12 - Math.round(prog * 3), 4, 4, 255, 250, 218, 140);
+    } else {
+      gradRectV(buf, winX, winY, winW, winH, 146, 156, 168, 188, 186, 182, 140);
+    }
+    const cldOff = (time * 1.4) % 44;
+    drawCloud(buf, winX + ((Math.floor(cldOff)) % 36), winY + 5, 10, 255, 244, 228, isTruth ? 0.82 : 0.4);
+    drawCloud(buf, winX + ((Math.floor(cldOff + 22)) % 36), winY + 9, 8, 255, 234, 210, isTruth ? 0.72 : 0.35);
+    drawSkyline(buf, winX, winY, winW, winH, camX * 0.4, false, isTruth, 0);
+
+    const frR = isTruth ? 250 : 196, frG = isTruth ? 242 : 194, frB = isTruth ? 228 : 190;
+    fillRect(buf, winX - 2, winY - 1, winW + 4, 2, frR, frG, frB, 200);
+    fillRect(buf, winX - 2, winY + winH, winW + 4, 2, frR, frG, frB, 200);
+    fillRect(buf, winX - 2, winY, 2, winH, frR, frG, frB, 200);
+    fillRect(buf, winX + winW, winY, 2, winH, frR, frG, frB, 200);
+    fillRect(buf, winX + 20, winY, 2, winH, frR, frG, frB, 200);
+    fillRect(buf, winX, winY + 12, winW, 1, frR, frG, frB, 200);
+    fillRect(buf, winX - 3, winY, 4, winH + 4, isTruth ? 250 : 168, isTruth ? 236 : 168, isTruth ? 210 : 166, 200);
+    fillRect(buf, winX + winW - 1, winY, 4, winH + 4, isTruth ? 250 : 168, isTruth ? 236 : 168, isTruth ? 210 : 166, 200);
+
+    if (isTruth) {
+      drawSlantBeam(buf, winX + 4, winY + 2, FLOOR_Y + 4, 15, -18, 255, 224, 146, 0.24);
+      drawSlantBeam(buf, winX + 23, winY + 2, FLOOR_Y + 4, 14, -18, 255, 212, 134, 0.22);
+      for (let i = 0; i < 6; i++) {
+        const mx = winX + 4 + ((i * 9 + Math.floor(time * 2)) % 28) - Math.floor(i * 2.2);
+        const my = 16 + ((i * 7 + Math.floor(Math.sin(time + i) * 3)) % 22);
+        padd(buf, mx, my, 255, 245, 198, 0.75);
+      }
+    }
+
+    const tblX = 102 - camX;
+    fillRect(buf, tblX + 2, 10, 12, 10, isTruth ? 252 : 184, isTruth ? 248 : 182, isTruth ? 240 : 180, 200);
+    fillRect(buf, tblX + 4, 12, 8, 6, isTruth ? 72 : 132, isTruth ? 168 : 134, isTruth ? 176 : 138, 200);
+    if (isTruth) fillRect(buf, tblX + 6, 13, 4, 3, 248, 178, 86, 200);
+    fillRect(buf, tblX + 18, 12, 8, 9, 245, 242, 236, 200);
+    fillRect(buf, tblX + 18, 12, 8, 2, isTruth ? 226 : 120, isTruth ? 78 : 118, isTruth ? 74 : 118, 200);
+    pset(buf, tblX + 21, 17, isTruth ? 232 : 110, isTruth ? 82 : 110, isTruth ? 78 : 110, 200);
+
+    fillRect(buf, tblX, 31, 30, 2, isTruth ? 174 : 114, isTruth ? 118 : 110, isTruth ? 74 : 106, 200);
+    fillRect(buf, tblX + 2, 33, 2, 9, isTruth ? 132 : 94, isTruth ? 88 : 92, isTruth ? 56 : 88, 200);
+    fillRect(buf, tblX + 26, 33, 2, 9, isTruth ? 132 : 94, isTruth ? 88 : 92, isTruth ? 56 : 88, 200);
+    fillRect(buf, tblX + 6, 26, 5, 5, isTruth ? 62 : 98, isTruth ? 68 : 100, isTruth ? 78 : 104, 255);
+    fillRect(buf, tblX + 14, 28, 4, 3, isTruth ? 242 : 170, isTruth ? 104 : 168, isTruth ? 76 : 166, 255);
+    drawSteam(buf, tblX + 15, 27, time, isTruth);
+    fillRect(buf, tblX + 22, 28, 5, 3, isTruth ? 196 : 118, isTruth ? 104 : 112, isTruth ? 72 : 106, 255);
+    fillRect(buf, tblX + 21, 24, 7, 4, isTruth ? 64 : 104, isTruth ? 166 : 112, isTruth ? 96 : 104, 255);
+    pset(buf, tblX + 24, 23, isTruth ? 108 : 118, isTruth ? 206 : 124, isTruth ? 118 : 116, 255);
+
+    const rackX = 144 - camX;
+    fillRect(buf, rackX + 2, 18, 1, 24, isTruth ? 130 : 96, isTruth ? 88 : 94, isTruth ? 58 : 90, 200);
+    fillRect(buf, rackX, 40, 5, 2, isTruth ? 130 : 96, isTruth ? 88 : 94, isTruth ? 58 : 90, 200);
+    fillRect(buf, rackX + 1, 20, 4, 9, isTruth ? 244 : 140, isTruth ? 192 : 138, isTruth ? 68 : 132, 200);
+
+    const doorX = 156 - camX;
+    fillRect(buf, doorX, 11, 20, 31, isTruth ? 148 : 104, isTruth ? 98 : 102, isTruth ? 68 : 98, 200);
+    fillRect(buf, doorX + 2, 13, 16, 12, isTruth ? 132 : 94, isTruth ? 84 : 92, isTruth ? 58 : 88, 200);
+    fillRect(buf, doorX + 2, 28, 16, 11, isTruth ? 132 : 94, isTruth ? 84 : 92, isTruth ? 58 : 88, 200);
+    fillRect(buf, doorX + 15, 26, 2, 2, isTruth ? 248 : 162, isTruth ? 208 : 160, isTruth ? 104 : 156, 255);
+    fillRect(buf, doorX + 2, FLOOR_Y + 1, 16, 3, isTruth ? 192 : 122, isTruth ? 132 : 118, isTruth ? 82 : 114, 140);
+  }
+
+  function renderSubway(buf, isTruth, camX, time, isEvening, prog, ballVx) {
+    if (isEvening) {
+      if (isTruth) {
+        gradRectV(buf, 0, 0, W, 9, 76, 62, 86, 108, 86, 108, 140);
+        gradRectV(buf, 0, 9, W, 33, 128, 106, 124, 98, 84, 104, 140);
+        gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 74, 64, 82, 52, 46, 64, 140);
+      } else {
+        gradRectV(buf, 0, 0, W, 9, 86, 90, 98, 104, 108, 116, 140);
+        gradRectV(buf, 0, 9, W, 33, 118, 122, 128, 96, 100, 108, 140);
+        gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 74, 78, 84, 58, 62, 68, 140);
+      }
+    } else {
+      if (isTruth) {
+        gradRectV(buf, 0, 0, W, 9, 214, 224, 238, 232, 238, 246, 140);
+        gradRectV(buf, 0, 9, W, 33, 218, 226, 236, 190, 202, 218, 140);
+        gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 134, 144, 162, 104, 114, 134, 140);
+      } else {
+        gradRectV(buf, 0, 0, W, 9, 166, 170, 176, 178, 182, 186, 140);
+        gradRectV(buf, 0, 9, W, 33, 170, 174, 178, 148, 152, 158, 140);
+        gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 108, 112, 118, 88, 92, 98, 140);
+      }
+    }
+
+    for (let lx = 10 - (camX % 44); lx < W; lx += 44) {
+      const lr = isEvening ? (isTruth ? 255 : 196) : (isTruth ? 246 : 210);
+      const lg = isEvening ? (isTruth ? 216 : 198) : (isTruth ? 252 : 214);
+      const lb = isEvening ? (isTruth ? 168 : 204) : (isTruth ? 255 : 220);
+      fillRect(buf, lx, 2, 24, 2, lr, lg, lb, 140);
+    }
+
+    const winPositions = [8, 72, 136];
+    const cityScroll = time * (isEvening ? 14 : 18);
+    const poleScroll = (time * 74) % 48;
+
+    for (let wi = 0; wi < winPositions.length; wi++) {
+      const wx = winPositions[wi] - camX, wy = 11, ww = 38, wh = 19;
+      if (!isEvening) {
+        if (isTruth) gradRectV(buf, wx, wy, ww, wh, 56, 156, 246, 172, 232, 255, 140);
+        else gradRectV(buf, wx, wy, ww, wh, 142, 152, 164, 176, 180, 186, 140);
+        drawCloud(buf, wx + (Math.floor(40 - (time * 4 + wi * 15) % 44)), wy + 3, 11, 255, 252, 246, isTruth ? 0.78 : 0.35);
+        drawSkyline(buf, wx, wy, ww, wh, cityScroll + wi * 31, false, isTruth, 0);
+      } else {
+        const dusk = smoothstep(0.15, 1.0, prog);
+        const rTop = Math.round(lerp(isTruth ? 128 : 86, isTruth ? 34 : 42, dusk));
+        const gTop = Math.round(lerp(isTruth ? 74 : 84, isTruth ? 34 : 46, dusk));
+        const bTop = Math.round(lerp(isTruth ? 158 : 104, isTruth ? 82 : 62, dusk));
+        const rBot = Math.round(lerp(isTruth ? 255 : 146, isTruth ? 176 : 68, dusk));
+        const gBot = Math.round(lerp(isTruth ? 142 : 124, isTruth ? 86 : 66, dusk));
+        const bBot = Math.round(lerp(isTruth ? 78 : 122, isTruth ? 132 : 82, dusk));
+        gradRectV(buf, wx, wy, ww, wh, rTop, gTop, bTop, rBot, gBot, bBot, 140);
+        if (isTruth && prog < 0.88) fillRectBlend(buf, wx, wy + wh - 7, ww, 5, 255, 196, 104, (1 - prog * 0.78) * 0.56);
+        drawSkyline(buf, wx, wy, ww, wh, cityScroll + wi * 31, true, isTruth, 0.35 + prog * 0.65);
+      }
+
+      for (let px = wx + ww - Math.floor(poleScroll); px >= wx - 4; px -= 48) {
+        if (px >= wx && px < wx + ww - 1) fillRectBlend(buf, px, wy, 2, wh, 20, 24, 34, 0.42);
+      }
+
+      fillRect(buf, wx - 1, wy - 1, ww + 2, 1, 68, 76, 92, 200);
+      fillRect(buf, wx - 1, wy + wh, ww + 2, 1, 68, 76, 92, 200);
+      fillRect(buf, wx - 1, wy, 1, wh, 68, 76, 92, 200);
+      fillRect(buf, wx + ww, wy, 1, wh, 68, 76, 92, 200);
+
+      if (isTruth) {
+        if (!isEvening) drawSlantBeam(buf, wx + 4, wy + 2, FLOOR_Y + 3, 12, 10, 186, 240, 255, 0.14);
+        else drawSlantBeam(buf, wx + 4, wy + 2, FLOOR_Y + 3, 14, 12, 255, 168, 96, lerp(0.24, 0.10, prog));
+      }
+
+      fillRect(buf, wx + 1, 34, ww - 2, 3, isTruth ? (isEvening ? 196 : 64) : 112, isTruth ? (isEvening ? 96 : 138) : 116, isTruth ? (isEvening ? 92 : 196) : 122, 200);
+      fillRect(buf, wx + 2, 37, ww - 4, 5, isTruth ? 154 : 118, isTruth ? 162 : 120, isTruth ? 176 : 126, 200);
+    }
+
+    const doorPositions = [50, 114];
+    for (let di = 0; di < doorPositions.length; di++) {
+      const dx = doorPositions[di] - camX;
+      fillRect(buf, dx, 9, 18, 33, isTruth ? (isEvening ? 116 : 192) : 144, isTruth ? (isEvening ? 104 : 202) : 148, isTruth ? (isEvening ? 124 : 216) : 154, 200);
+      fillRect(buf, dx + 8, 9, 2, 33, 52, 58, 70, 200);
+      fillRect(buf, dx + 2, 12, 5, 13, isEvening ? 42 : 122, isEvening ? 46 : 178, isEvening ? 74 : 218, 140);
+      fillRect(buf, dx + 11, 12, 5, 13, isEvening ? 42 : 122, isEvening ? 46 : 178, isEvening ? 74 : 218, 140);
+      fillRect(buf, dx + 1, 6, 16, 2, 24, 28, 36, 200);
+      const activeLed = (Math.floor(time * 2.2) % 5);
+      for (let li = 0; li < 5; li++) {
+        const isCur = li === activeLed;
+        pset(buf, dx + 3 + li * 3, 7, isCur ? (isTruth ? 108 : 190) : (isTruth ? 248 : 130), isCur ? (isTruth ? 245 : 196) : (isTruth ? 178 : 132), isCur ? (isTruth ? 236 : 200) : (isTruth ? 82 : 136), 255);
+      }
+      fillRect(buf, dx, FLOOR_Y, 18, 2, isTruth ? 248 : 152, isTruth ? 204 : 150, isTruth ? 64 : 142, 140);
+    }
+
+    const commuters = [
+      { wx: 22, h: 19, coat: [224, 152, 68], hair: [44, 34, 32], phone: true },
+      { wx: 41, h: 18, coat: [74, 168, 156], hair: [56, 42, 52], phone: false },
+      { wx: 86, h: 20, coat: [164, 112, 196], hair: [36, 38, 52], phone: true },
+      { wx: 103, h: 18, coat: [224, 102, 98], hair: [62, 40, 34], phone: false },
+      { wx: 148, h: 19, coat: [88, 134, 206], hair: [40, 44, 58], phone: true },
+      { wx: 165, h: 18, coat: [122, 174, 102], hair: [52, 46, 38], phone: false }
+    ];
+    for (let ci = 0; ci < commuters.length; ci++) {
+      const c = commuters[ci];
+      const px = c.wx - camX;
+      if (px < -6 || px > W + 6) continue;
+      const topY = FLOOR_Y - c.h;
+      const cr = isTruth ? c.coat[0] : 106, cg = isTruth ? c.coat[1] : 110, cb = isTruth ? c.coat[2] : 116;
+      fillRect(buf, px - 2, FLOOR_Y - 6, 2, 6, 48, 52, 64, 200);
+      fillRect(buf, px + 1, FLOOR_Y - 6, 2, 6, 42, 46, 58, 200);
+      fillRect(buf, px - 3, topY + 6, 7, c.h - 12, cr, cg, cb, 200);
+      fillRect(buf, px - 2, topY + 1, 5, 5, isTruth ? 236 : 178, isTruth ? 196 : 172, isTruth ? 172 : 168, 200);
+      fillRect(buf, px - 2, topY, 5, 2, c.hair[0], c.hair[1], c.hair[2], 200);
+      if (c.phone) pset(buf, px + 3, topY + 9, isTruth ? 132 : 184, isTruth ? 238 : 190, isTruth ? 255 : 196, 255);
+    }
+
+    fillRect(buf, 0, 8, W, 1, isTruth ? 186 : 148, isTruth ? 196 : 152, isTruth ? 210 : 158, 200);
+    const sway = Math.sin(time * 3.1) * 1.3 - clamp(ballVx * 0.014, -2.5, 2.5);
+    for (let sx = 14 - (camX % 18); sx < W; sx += 18) {
+      const tipX = Math.round(sx + sway);
+      drawLine(buf, sx, 9, tipX, 14, 96, 102, 114, 200);
+      fillRect(buf, tipX - 1, 14, 3, 3, isTruth ? 244 : 168, isTruth ? 240 : 170, isTruth ? 232 : 172, 200);
+      pset(buf, tipX, 15, isEvening ? 78 : 152, isEvening ? 72 : 164, isEvening ? 92 : 178, 140);
+    }
+
+    const poles = [46, 110, 174];
+    for (let pi = 0; pi < poles.length; pi++) {
+      const px = poles[pi] - camX;
+      fillRect(buf, px, 6, 2, FLOOR_Y - 6, isTruth ? 198 : 152, isTruth ? 208 : 156, isTruth ? 222 : 160, 200);
+      fillRect(buf, px, 6, 1, FLOOR_Y - 6, 238, 244, 252, 200);
+    }
+  }
+
+  function renderWorkstation(buf, isTruth, camX, time, prog, minutes) {
+    const wallR = Math.round(lerp(isTruth ? 196 : 178, isTruth ? 204 : 164, prog));
+    const wallG = Math.round(lerp(isTruth ? 206 : 180, isTruth ? 176 : 162, prog));
+    const wallB = Math.round(lerp(isTruth ? 198 : 178, isTruth ? 156 : 160, prog));
+    gradRectV(buf, 0, 0, W, FLOOR_Y, wallR, wallG, wallB, wallR - 20, wallG - 20, wallB - 18, 140);
+
+    fillRect(buf, 0, 0, W, 4, isTruth ? 186 : 138, isTruth ? 190 : 140, isTruth ? 194 : 142, 140);
+    for (let lx = 26 - (camX % 52); lx < W; lx += 52) {
+      fillRect(buf, lx + 4, 4, 1, 3, 86, 90, 96, 200);
+      fillRect(buf, lx, 7, 9, 2, 54, 58, 66, 200);
+      fillRect(buf, lx + 1, 9, 7, 1, isTruth ? 255 : 210, isTruth ? 234 : 212, isTruth ? 178 : 214, 255);
+      if (isTruth) drawGlowCircle(buf, lx + 4, 11, 8, 255, 224, 152, 0.24);
+    }
+    gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, isTruth ? 168 : 114, isTruth ? 158 : 114, isTruth ? 148 : 116, isTruth ? 132 : 94, isTruth ? 124 : 94, isTruth ? 116 : 96, 140);
+
+    const winBays = [{ wx: 14, ww: 56 }, { wx: 112, ww: 58 }];
+    const afternoon = smoothstep(0.55, 1.0, prog);
+    for (let bi = 0; bi < winBays.length; bi++) {
+      const wx = winBays[bi].wx - camX, ww = winBays[bi].ww, wy = 6, wh = 26;
+      const rT = Math.round(lerp(isTruth ? 72 : 138, isTruth ? 104 : 116, afternoon));
+      const gT = Math.round(lerp(isTruth ? 164 : 148, isTruth ? 96 : 118, afternoon));
+      const bT = Math.round(lerp(isTruth ? 242 : 162, isTruth ? 164 : 132, afternoon));
+      const rB = Math.round(lerp(isTruth ? 196 : 178, isTruth ? 255 : 158, afternoon));
+      const gB = Math.round(lerp(isTruth ? 232 : 182, isTruth ? 156 : 144, afternoon));
+      const bB = Math.round(lerp(isTruth ? 248 : 186, isTruth ? 104 : 140, afternoon));
+      gradRectV(buf, wx, wy, ww, wh, rT, gT, bT, rB, gB, bB, 140);
+
+      if (isTruth) {
+        const sunX = wx + Math.round(lerp(10, ww - 10, prog));
+        const sunY = wy + Math.round(11 - Math.sin(prog * Math.PI) * 6);
+        drawGlowCircle(buf, sunX, sunY, 7, 255, Math.round(lerp(244, 192, afternoon)), Math.round(lerp(186, 110, afternoon)), 0.78);
+        fillRect(buf, sunX - 1, sunY - 1, 3, 3, 255, 252, 226, 140);
+      }
+
+      const cx1 = wx + Math.floor((time * 1.1 + bi * 21) % (ww - 8));
+      drawCloud(buf, cx1, wy + 5, 12, 255, Math.round(lerp(252, 212, afternoon)), Math.round(lerp(248, 172, afternoon)), isTruth ? 0.8 : 0.35);
+      drawSkyline(buf, wx, wy, ww, wh, camX * 0.25 + bi * 40, afternoon > 0.72, isTruth, afternoon * 0.45);
+
+      fillRect(buf, wx - 1, wy - 1, ww + 2, 1, 68, 74, 84, 200);
+      fillRect(buf, wx - 1, wy + wh, ww + 2, 2, 186, 190, 196, 200);
+      fillRect(buf, wx - 1, wy, 2, wh, 68, 74, 84, 200);
+      fillRect(buf, wx + ww - 1, wy, 2, wh, 68, 74, 84, 200);
+      fillRect(buf, wx + (ww >> 1), wy, 1, wh, 78, 84, 94, 200);
+
+      if (isTruth && afternoon > 0.25) drawSlantBeam(buf, wx + 8, wy + 4, FLOOR_Y + 3, 18, -14, 255, 186, 108, afternoon * 0.22);
+    }
+
+    const colX = 74 - camX;
+    fillRect(buf, colX, 4, 34, 38, wallR - 6, wallG - 6, wallB - 5, 140);
+    const clkX = colX + 17, clkY = 12;
+    fillRect(buf, clkX - 4, clkY - 4, 9, 9, 58, 62, 70, 200);
+    fillRect(buf, clkX - 3, clkY - 3, 7, 7, 248, 246, 240, 200);
+    const hrAng = ((minutes / 60) % 12) / 12 * Math.PI * 2 - Math.PI / 2;
+    const mnAng = ((minutes % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+    drawLine(buf, clkX, clkY, clkX + Math.round(Math.cos(hrAng) * 2.2), clkY + Math.round(Math.sin(hrAng) * 2.2), 34, 38, 44, 200);
+    drawLine(buf, clkX, clkY, clkX + Math.round(Math.cos(mnAng) * 3.1), clkY + Math.round(Math.sin(mnAng) * 3.1), 54, 58, 66, 200);
+    pset(buf, clkX, clkY, isTruth ? 236 : 96, isTruth ? 82 : 96, isTruth ? 76 : 98, 255);
+
+    const notes = [[4, 21, 255, 224, 92], [11, 20, 108, 232, 218], [18, 21, 255, 138, 158], [25, 20, 178, 158, 255], [6, 27, 134, 226, 132], [13, 28, 255, 178, 102], [21, 27, 255, 232, 118]];
+    for (let ni = 0; ni < notes.length; ni++) {
+      const n = notes[ni];
+      fillRect(buf, colX + n[0], n[1], 5, 4, isTruth ? n[2] : 158, isTruth ? n[3] : 158, isTruth ? n[4] : 156, 200);
+    }
+
+    const desks = [{ wx: 24, hero: false }, { wx: 72, hero: true }, { wx: 122, hero: false }];
+    for (let di = 0; di < desks.length; di++) {
+      const dx = desks[di].wx - camX;
+      fillRect(buf, dx, 33, 34, 2, isTruth ? 214 : 146, isTruth ? 176 : 144, isTruth ? 132 : 140, 200);
+      fillRect(buf, dx + 2, 35, 2, 7, 74, 78, 86, 200);
+      fillRect(buf, dx + 30, 35, 2, 7, 74, 78, 86, 200);
+
+      const mx = dx + 10;
+      fillRect(buf, mx + 5, 30, 3, 3, 62, 66, 74, 200);
+      fillRect(buf, mx, 21, 13, 9, 40, 44, 52, 255);
+
+      if (desks[di].hero && isTruth) {
+        gradRectV(buf, mx + 1, 22, 11, 7, 36, 48, 128, 92, 54, 152, 255);
+        const starShift = Math.floor(time * 3);
+        pset(buf, mx + 2 + (starShift % 9), 23, 108, 245, 236, 255);
+        pset(buf, mx + 3 + ((starShift + 4) % 8), 26, 255, 232, 138, 255);
+        fillRect(buf, mx + 5, 24, 3, 2, 169, 152, 255, 255);
+        pset(buf, mx + 6, 24, 108, 245, 236, 255);
+        drawGlowCircle(buf, mx + 6, 25, 9, 108, 238, 242, 0.28);
+      } else {
+        fillRect(buf, mx + 1, 22, 11, 7, isTruth ? 52 : 124, isTruth ? 72 : 128, isTruth ? 104 : 134, 255);
+        const lineScroll = Math.floor(time * 2 + di) % 3;
+        fillRect(buf, mx + 2, 23 + lineScroll, 7, 1, isTruth ? 108 : 176, isTruth ? 236 : 178, isTruth ? 228 : 180, 255);
+        fillRect(buf, mx + 2, 25, 5, 1, isTruth ? 248 : 164, isTruth ? 196 : 166, isTruth ? 116 : 168, 255);
+        fillRect(buf, mx + 2, 27, 8, 1, isTruth ? 174 : 156, isTruth ? 164 : 158, isTruth ? 255 : 160, 255);
+      }
+
+      fillRect(buf, mx + 2, 32, 9, 1, 56, 60, 68, 200);
+      fillRect(buf, dx + 26, 30, 3, 3, isTruth ? 242 : 156, isTruth ? 118 : 154, isTruth ? 86 : 150, 255);
+      if (desks[di].hero) drawSteam(buf, dx + 27, 29, time, isTruth);
+
+      fillRect(buf, dx + 3, 30, 4, 3, isTruth ? 204 : 128, isTruth ? 116 : 124, isTruth ? 86 : 120, 255);
+      fillRect(buf, dx + 2, 27, 6, 3, isTruth ? 62 : 108, isTruth ? 176 : 114, isTruth ? 112 : 108, 255);
+
+      const chX = dx + 14;
+      fillRect(buf, chX, 34, 6, 2, isTruth ? 68 : 96, isTruth ? 76 : 98, isTruth ? 96 : 102, 200);
+      fillRect(buf, chX + 2, 36, 2, 5, 56, 60, 68, 200);
+      fillRect(buf, chX, 41, 6, 1, 48, 52, 58, 200);
+    }
+
+    const plX = 62 - camX;
+    fillRect(buf, plX, 36, 6, 6, isTruth ? 212 : 138, isTruth ? 132 : 134, isTruth ? 92 : 130, 200);
+    fillRect(buf, plX - 2, 29, 10, 7, isTruth ? 48 : 98, isTruth ? 156 : 108, isTruth ? 96 : 100, 200);
+    fillRect(buf, plX, 26, 6, 4, isTruth ? 78 : 112, isTruth ? 194 : 118, isTruth ? 118 : 112, 200);
+  }
+
+  function renderNightApt(buf, isTruth, camX, time, prog) {
+    if (isTruth) {
+      gradRectV(buf, 0, 0, W, 34, 34, 38, 68, 46, 44, 78, 140);
+      fillRect(buf, 0, 34, W, 8, 56, 46, 72, 140);
+      gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 64, 52, 68, 42, 34, 50, 140);
+    } else {
+      gradRectV(buf, 0, 0, W, 34, 46, 50, 58, 56, 60, 68, 140);
+      fillRect(buf, 0, 34, W, 8, 48, 52, 60, 140);
+      gradRectV(buf, 0, FLOOR_Y, W, H - FLOOR_Y, 44, 48, 54, 34, 38, 44, 140);
+    }
+
+    const winX = 18 - camX, winY = 6, winW = 50, winH = 21;
+    if (isTruth) gradRectV(buf, winX, winY, winW, winH, 14, 18, 46, 36, 34, 82, 140);
+    else gradRectV(buf, winX, winY, winW, winH, 28, 32, 42, 46, 50, 60, 140);
+
+    const stars = [[6, 3], [14, 5], [24, 2], [35, 4], [43, 6], [19, 8], [31, 7], [9, 7]];
+    for (let si = 0; si < stars.length; si++) {
+      const tw = 0.45 + 0.55 * Math.sin(time * (2.1 + si * 0.4) + si * 1.9);
+      const sx = winX + stars[si][0], sy = winY + stars[si][1];
+      if (isTruth) padd(buf, sx, sy, si % 2 === 0 ? 150 : 255, si % 2 === 0 ? 245 : 238, si % 2 === 0 ? 255 : 196, tw * 0.9);
+      else padd(buf, sx, sy, 170, 176, 188, tw * 0.45);
+    }
+
+    const moonX = winX + 38, moonY = winY + 6 - Math.round(prog * 2);
+    if (isTruth) {
+      drawGlowCircle(buf, moonX, moonY, 6, 255, 232, 166, 0.45);
+      fillRect(buf, moonX - 1, moonY - 1, 3, 3, 255, 246, 206, 140);
+      pset(buf, moonX + 1, moonY - 1, 22, 26, 58, 140);
+    } else {
+      fillRect(buf, moonX - 1, moonY - 1, 3, 3, 178, 182, 190, 140);
+    }
+
+    drawSkyline(buf, winX, winY, winW, winH, camX * 0.35 + 12, true, isTruth, 0.85);
+    fillRect(buf, winX - 2, winY - 1, winW + 4, 2, 74, 70, 96, 200);
+    fillRect(buf, winX - 2, winY + winH, winW + 4, 2, 74, 70, 96, 200);
+    fillRect(buf, winX - 2, winY, 2, winH, 74, 70, 96, 200);
+    fillRect(buf, winX + winW, winY, 2, winH, 74, 70, 96, 200);
+    fillRect(buf, winX + 24, winY, 2, winH, 74, 70, 96, 200);
+
+    for (let fx = winX; fx <= winX + winW; fx += 5) {
+      const sag = Math.round(Math.sin(((fx - winX) / winW) * Math.PI) * 3);
+      const fy = winY + 1 + sag;
+      const pulse = 0.72 + 0.28 * Math.sin(time * 3.0 + fx * 0.5);
+      if (isTruth) {
+        pset(buf, fx, fy, 255, 224, 128, 255);
+        drawGlowCircle(buf, fx, fy, 3.2, 255, 200, 96, 0.34 * pulse);
+      } else {
+        pset(buf, fx, fy, 160, 162, 168, 200);
+      }
+    }
+
+    const lampX = 78 - camX;
+    fillRect(buf, lampX + 2, 21, 1, 21, 86, 80, 96, 200);
+    fillRect(buf, lampX, 41, 5, 1, 86, 80, 96, 200);
+    fillRect(buf, lampX - 1, 15, 7, 6, isTruth ? 255 : 158, isTruth ? 204 : 158, isTruth ? 114 : 156, 255);
+    if (isTruth) drawGlowCircle(buf, lampX + 2, 19, 17, 255, 188, 92, 0.42);
+
+    const sofaX = 86 - camX;
+    fillRect(buf, sofaX + 4, 11, 26, 2, isTruth ? 132 : 84, isTruth ? 92 : 84, isTruth ? 72 : 86, 200);
+    const books = [[6, 6, 232, 98, 94], [9, 5, 108, 212, 208], [12, 6, 248, 198, 86], [16, 5, 169, 144, 248], [20, 6, 114, 196, 122], [24, 5, 244, 138, 98]];
+    for (let bi = 0; bi < books.length; bi++) {
+      const b = books[bi];
+      fillRect(buf, sofaX + b[0], 11 - b[1], 2, b[1], isTruth ? b[2] : 114, isTruth ? b[3] : 116, isTruth ? b[4] : 120, 200);
+    }
+
+    fillRect(buf, sofaX, 27, 34, 10, isTruth ? 154 : 84, isTruth ? 82 : 86, isTruth ? 94 : 92, 200);
+    fillRect(buf, sofaX + 2, 32, 30, 7, isTruth ? 186 : 98, isTruth ? 102 : 100, isTruth ? 112 : 106, 200);
+    fillRect(buf, sofaX, 32, 3, 10, isTruth ? 134 : 76, isTruth ? 70 : 78, isTruth ? 82 : 84, 200);
+    fillRect(buf, sofaX + 31, 32, 3, 10, isTruth ? 134 : 76, isTruth ? 70 : 78, isTruth ? 82 : 84, 200);
+    fillRect(buf, sofaX + 4, 29, 6, 4, isTruth ? 244 : 132, isTruth ? 186 : 132, isTruth ? 78 : 130, 200);
+
+    const catX = sofaX + 22;
+    const breathe = Math.sin(time * 2.2) > 0.35 ? 1 : 0;
+    fillRect(buf, catX, 30 - breathe, 6, 3 + breathe, isTruth ? 248 : 148, isTruth ? 168 : 146, isTruth ? 84 : 142, 255);
+    pset(buf, catX, 29 - breathe, isTruth ? 248 : 148, isTruth ? 168 : 146, isTruth ? 84 : 142, 255);
+    pset(buf, catX + 2, 29 - breathe, isTruth ? 248 : 148, isTruth ? 168 : 146, isTruth ? 84 : 142, 255);
+    pset(buf, catX + 6, 31 + Math.round(Math.sin(time * 2.6)), isTruth ? 236 : 138, isTruth ? 148 : 136, isTruth ? 70 : 132, 255);
+
+    fillRect(buf, sofaX + 2, FLOOR_Y + 1, 34, 4, isTruth ? 138 : 74, isTruth ? 94 : 76, isTruth ? 136 : 82, 140);
+    if (isTruth) fillRect(buf, sofaX + 5, FLOOR_Y + 2, 28, 2, 198, 134, 152, 140);
+
+    const dskX = 136 - camX;
+    fillRect(buf, dskX, 31, 34, 2, isTruth ? 146 : 88, isTruth ? 98 : 88, isTruth ? 72 : 90, 200);
+    fillRect(buf, dskX + 2, 33, 2, 9, isTruth ? 104 : 72, isTruth ? 72 : 74, isTruth ? 56 : 76, 200);
+    fillRect(buf, dskX + 30, 33, 2, 9, isTruth ? 104 : 72, isTruth ? 72 : 74, isTruth ? 56 : 76, 200);
+
+    fillRect(buf, dskX + 4, 28, 9, 3, isTruth ? 182 : 108, isTruth ? 116 : 108, isTruth ? 72 : 108, 255);
+    fillRect(buf, dskX + 5, 27, 7, 1, 32, 34, 42, 255);
+    pset(buf, dskX + 6 + (Math.floor(time * 5) % 5), 27, isTruth ? 108 : 158, isTruth ? 245 : 160, isTruth ? 236 : 164, 255);
+
+    fillRect(buf, dskX + 16, 28, 3, 3, isTruth ? 108 : 138, isTruth ? 218 : 140, isTruth ? 204 : 142, 255);
+    drawSteam(buf, dskX + 17, 27, time, isTruth);
+
+    fillRect(buf, dskX + 22, 25, 9, 6, 42, 46, 58, 255);
+    fillRect(buf, dskX + 23, 26, 7, 4, isTruth ? 116 : 132, isTruth ? 214 : 136, isTruth ? 236 : 142, 255);
+    if (isTruth) drawGlowCircle(buf, dskX + 26, 27, 8, 120, 212, 255, 0.28);
+    fillRect(buf, dskX + 21, 30, 11, 1, 84, 88, 98, 255);
+  }
+
+  function drawUnifiedWorld(buf, isTruth, ballX, ballVx, facing, walkPhase, moveBlend, time) {
+    const sceneIdx = getSceneIndex(ballX);
+    const sc = SCENES[sceneIdx];
+    const prog = clamp((ballX - sc.startX) / (sc.endX - sc.startX), 0, 1);
+    const camX = Math.round(prog * 14);
+    const minutes = getMinutesAtX(ballX);
+
+    if (sceneIdx === 0) renderMorningApt(buf, isTruth, camX, time, prog);
+    else if (sceneIdx === 1) renderSubway(buf, isTruth, camX, time, false, prog, ballVx);
+    else if (sceneIdx === 2) renderWorkstation(buf, isTruth, camX, time, prog, minutes);
+    else if (sceneIdx === 3) renderSubway(buf, isTruth, camX, time, true, prog, ballVx);
+    else renderNightApt(buf, isTruth, camX, time, prog);
+
+    drawHero(buf, isTruth, ballX, facing, walkPhase, moveBlend, time, sceneIdx);
+  }
+
+  function postProcessReal(buf) {
+    const len = buf.length;
+    for (let i = 0; i < len; i += 4) {
+      const r = buf[i], g = buf[i + 1], b = buf[i + 2];
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const dr = luma + (r - luma) * 0.20;
+      const dg = luma + (g - luma) * 0.20;
+      const db = luma + (b - luma) * 0.22;
+      const lr = dr * 0.72 + 44, lg = dg * 0.72 + 45, lb = db * 0.72 + 48;
+      buf[i] = lr > 255 ? 255 : lr | 0;
+      buf[i + 1] = lg > 255 ? 255 : lg | 0;
+      buf[i + 2] = lb > 255 ? 255 : lb | 0;
+    }
+  }
+
+  function renderBothWorlds(ballX, ballVx, facing, walkPhase, moveBlend, time) {
+    drawUnifiedWorld(TRUTH_BUF, true, ballX, ballVx, facing, walkPhase, moveBlend, time);
+    drawUnifiedWorld(REAL_BUF, false, ballX, ballVx, facing, walkPhase, moveBlend, time);
+    postProcessReal(REAL_BUF);
+  }
+
+  const canvas = document.getElementById('glCanvas');
+  const gl = canvas.getContext('webgl2', {
+    alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', premultipliedAlpha: false
+  });
+
+  if (!gl) {
+    document.body.innerHTML = '<p style="padding:32px;font-family:sans-serif">WebGL2 is required to view Workday Switch.</p>';
+    return;
+  }
+
+  const VS_SRC = `#version 300 es
+  precision highp float;
+  const vec2 POS[4] = vec2[4](vec2(-1.0,-1.0), vec2(1.0,-1.0), vec2(-1.0,1.0), vec2(1.0,1.0));
+  out vec2 vUv;
+  void main() {
+    vec2 p = POS[gl_VertexID];
+    vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+    gl_Position = vec4(p, 0.0, 1.0);
+  }`;
+
+  const FS_PASS1 = `#version 300 es
+  precision highp float;
+  uniform sampler2D uRealTex;
+  uniform vec2 uLogicalSize;
+  in vec2 vUv;
+  out vec4 fragColor;
+  float bayer4(vec2 p) {
+    ivec2 c = ivec2(mod(floor(p), 4.0));
+    int idx = c.y * 4 + c.x;
+    const float M[16] = float[16](0.0,8.0,2.0,10.0, 12.0,4.0,14.0,6.0, 3.0,11.0,1.0,9.0, 15.0,7.0,13.0,5.0);
+    return (M[idx] + 0.5) / 16.0 - 0.5;
+  }
+  void main() {
+    vec2 texel = 1.0 / uLogicalSize;
+    vec2 lp = vUv * uLogicalSize;
+    vec2 snappedUv = (floor(lp) + 0.5) * texel;
+    vec4 cur = texture(uRealTex, snappedUv);
+    vec3 col = cur.rgb;
+    vec4 nL = texture(uRealTex, snappedUv + vec2(-texel.x, 0.0));
+    vec4 nR = texture(uRealTex, snappedUv + vec2( texel.x, 0.0));
+    vec4 nU = texture(uRealTex, snappedUv + vec2(0.0, -texel.y));
+    vec4 nD = texture(uRealTex, snappedUv + vec2(0.0,  texel.y));
+    float maxNbrA = max(max(nL.a, nR.a), max(nU.a, nD.a));
+    float jump = step(0.18, maxNbrA - cur.a);
+    float isFg = step(0.92, maxNbrA);
+    col = mix(col, col * 0.32 + vec3(0.032, 0.036, 0.048), jump * mix(0.36, 0.84, isFg));
+    vec3 bloom = vec3(0.0);
+    const vec2 offs[8] = vec2[8](vec2(-1.0,0.0),vec2(1.0,0.0),vec2(0.0,-1.0),vec2(0.0,1.0),vec2(-2.0,-1.0),vec2(2.0,-1.0),vec2(-2.0,1.0),vec2(2.0,1.0));
+    for (int i = 0; i < 8; i++) {
+      vec3 s = texture(uRealTex, snappedUv + offs[i] * texel).rgb;
+      float lum = dot(s, vec3(0.299, 0.587, 0.114));
+      bloom += s * smoothstep(0.66, 0.96, lum);
+    }
+    col += (bloom * 0.125) * 0.16;
+    col += bayer4(lp) * 0.036;
+    col = floor(clamp(col, 0.0, 1.0) * 30.0 + 0.5) / 30.0;
+    float topShadow = smoothstep(4.5, 0.0, lp.y) * 0.24;
+    float botShadow = smoothstep(46.0, 50.0, lp.y) * 0.18;
+    col *= (1.0 - topShadow - botShadow);
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  const FS_PASS2 = `#version 300 es
+  precision highp float;
+  uniform sampler2D uTruthTex;
+  uniform vec2 uLogicalSize;
+  uniform vec2 uCenter;
+  uniform vec2 uStretch;
+  uniform float uRadius;
+  uniform float uTime;
+  in vec2 vUv;
+  out vec4 fragColor;
+  vec3 sampleTruth(vec2 lp) {
+    vec2 p = clamp(lp, vec2(0.5), uLogicalSize - vec2(0.5));
+    vec2 fw = max(fwidth(p), vec2(0.01));
+    vec2 pShift = p - 0.5;
+    vec2 fl = floor(pShift);
+    vec2 fr = fract(pShift);
+    vec2 smoothFr = clamp((fr - 0.5) / fw + 0.5, 0.0, 1.0);
+    vec2 crispUv = (fl + smoothFr + 0.5) / uLogicalSize;
+    vec4 s = texture(uTruthTex, crispUv);
+    vec3 c = s.rgb;
+    vec2 tx = 1.0 / uLogicalSize;
+    vec2 snapUv = (floor(p) + 0.5) * tx;
+    float curA = texture(uTruthTex, snapUv).a;
+    float maxNbrA = max(
+      max(texture(uTruthTex, snapUv + vec2(-tx.x, 0.0)).a, texture(uTruthTex, snapUv + vec2(tx.x, 0.0)).a),
+      max(texture(uTruthTex, snapUv + vec2(0.0, -tx.y)).a, texture(uTruthTex, snapUv + vec2(0.0, tx.y)).a)
+    );
+    float jump = step(0.18, maxNbrA - curA);
+    float isFg = step(0.92, maxNbrA);
+    c = mix(c, c * 0.36 + vec3(0.03, 0.03, 0.06), jump * mix(0.28, 0.68, isFg));
+    return c;
+  }
+  void main() {
+    vec2 p = vUv * uLogicalSize;
+    vec2 q = (p - uCenter) / (uRadius * uStretch);
+    float d = length(q);
+    if (d > 1.48) discard;
+    float ang = atan(q.y, q.x);
+    vec3 colCyan = vec3(0.424, 0.961, 0.925);
+    vec3 colViolet = vec3(0.663, 0.596, 1.000);
+    vec3 colGold = vec3(1.000, 0.855, 0.545);
+    float rimMix = 0.5 + 0.5 * cos(ang + 0.78);
+    vec3 rimCol = mix(colViolet, colCyan, rimMix);
+    float topMask = smoothstep(0.22, -0.82, q.y / max(d, 0.001));
+    float dOut = max(d - 1.0, 0.0);
+    float halo = exp(-dOut * 6.2) * 0.21;
+    float aura = exp(-dOut * 4.4) * 0.11 * (0.45 + 0.55 * topMask);
+    float outerFade = 1.0 - smoothstep(1.32, 1.48, d);
+    vec3 outerGlow = (rimCol * halo * 1.65 + colGold * aura) * outerFade;
+    if (d > 1.0) { fragColor = vec4(outerGlow, 0.0); return; }
+    float edgeT = smoothstep(0.68, 1.0, d);
+    float zoom = mix(1.16, 0.95, edgeT * edgeT);
+    float ring = smoothstep(0.80, 1.0, d);
+    float ring2 = ring * ring;
+    vec2 dir = d > 1e-4 ? (q / d) : vec2(0.0);
+    vec2 base = uCenter + (p - uCenter) / zoom + dir * ring2 * 0.52;
+    vec2 disp = dir * ring2 * 0.62;
+    vec3 col = vec3(sampleTruth(base + disp).r, sampleTruth(base).g, sampleTruth(base - disp).b);
+    float luma = dot(col, vec3(0.299, 0.587, 0.114));
+    col = clamp(mix(vec3(luma), col, 1.14), 0.0, 1.0);
+    float nz = sqrt(max(0.0, 1.0 - d * d));
+    vec3 N = normalize(vec3(q, nz));
+    vec3 L = normalize(vec3(-0.55, -0.72, 0.66));
+    vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+    float spec = pow(max(dot(N, H), 0.0), 34.0) * 0.34;
+    float fres = pow(1.0 - nz, 2.5) * 0.48;
+    float innerShadow = smoothstep(0.75, 0.955, d) * (1.0 - smoothstep(0.955, 1.0, d));
+    col *= (1.0 - innerShadow * 0.28);
+    float bottomBounce = smoothstep(0.26, 0.88, q.y) * smoothstep(0.58, 0.89, d) * (1.0 - smoothstep(0.89, 0.985, d));
+    col = 1.0 - (1.0 - col) * (1.0 - rimCol * bottomBounce * 0.26);
+    vec3 fresTint = mix(rimCol, colGold, topMask * 0.52);
+    vec3 fresLayer = fresTint * fres * 0.78;
+    col = 1.0 - (1.0 - col) * (1.0 - clamp(fresLayer, 0.0, 0.85));
+    float topWarm = smoothstep(0.56, 0.93, d) * smoothstep(-0.34, -0.92, q.y);
+    col = 1.0 - (1.0 - col) * (1.0 - colGold * topWarm * 0.22);
+    vec3 specLayer = vec3(1.0, 0.98, 0.93) * spec * 0.85;
+    col = 1.0 - (1.0 - col) * (1.0 - specLayer);
+    float cBand = smoothstep(0.72, 0.82, d) * (1.0 - smoothstep(0.86, 0.915, d));
+    float cArc = smoothstep(-0.28, -0.78, q.y * 0.90 + q.x * 0.42);
+    vec3 crescentLayer = mix(vec3(1.0, 0.98, 0.94), colGold, 0.34) * (cBand * cArc) * 0.52;
+    col = 1.0 - (1.0 - col) * (1.0 - crescentLayer);
+    float darkBezel = smoothstep(0.935, 0.974, d);
+    col = mix(col, vec3(0.055, 0.070, 0.115), darkBezel * 0.78);
+    float innerBrightRim = exp(-pow((d - 0.950) / 0.017, 2.0));
+    col += rimCol * innerBrightRim * 0.58;
+    float outerBrightRim = exp(-pow((d - 0.990) / 0.011, 2.0));
+    col += mix(rimCol, colGold, topMask * 0.44) * outerBrightRim * 0.55;
+    float aa = max(fwidth(d), 0.008);
+    float alpha = 1.0 - smoothstep(1.0 - aa, 1.0, d);
+    vec3 outRgb = clamp(col, 0.0, 1.0) * alpha + outerGlow * (1.0 - alpha);
+    fragColor = vec4(outRgb, alpha);
+  }`;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  }
+
+  function createProgram(vsSrc, fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vsSrc));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  const prog1 = createProgram(VS_SRC, FS_PASS1);
+  const prog2 = createProgram(VS_SRC, FS_PASS2);
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+
+  const loc1 = { realTex: gl.getUniformLocation(prog1, 'uRealTex'), size: gl.getUniformLocation(prog1, 'uLogicalSize') };
+  const loc2 = { truthTex: gl.getUniformLocation(prog2, 'uTruthTex'), size: gl.getUniformLocation(prog2, 'uLogicalSize'), center: gl.getUniformLocation(prog2, 'uCenter'), stretch: gl.getUniformLocation(prog2, 'uStretch'), radius: gl.getUniformLocation(prog2, 'uRadius'), time: gl.getUniformLocation(prog2, 'uTime') };
+
+  function createPixelTexture(unit, filterMode) {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filterMode);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filterMode);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return tex;
+  }
+
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const realTex = createPixelTexture(0, gl.NEAREST);
+  const truthTex = createPixelTexture(1, gl.LINEAR);
+
+  const audio = { ctx: null, enabled: false, master: null, noiseFilter: null, noiseGain: null, padOsc1: null, padOsc2: null, padGain: null, padFilter: null, railTimer: 0 };
+
+  function initAudio() {
+    if (audio.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    audio.ctx = ctx;
+    const master = ctx.createGain();
+    master.gain.value = 0.0001;
+    master.connect(ctx.destination);
+    audio.master = master;
+
+    const len = ctx.sampleRate * 2;
+    const nBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = nBuf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.04 * white) / 1.04;
+      ch[i] = last * 2.6;
+    }
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = nBuf;
+    nSrc.loop = true;
+    const nFilt = ctx.createBiquadFilter();
+    nFilt.type = 'bandpass'; nFilt.frequency.value = 420; nFilt.Q.value = 0.7;
+    const nGain = ctx.createGain();
+    nGain.gain.value = 0.08;
+    nSrc.connect(nFilt); nFilt.connect(nGain); nGain.connect(master); nSrc.start();
+
+    const pFilt = ctx.createBiquadFilter();
+    pFilt.type = 'lowpass'; pFilt.frequency.value = 540;
+    const pGain = ctx.createGain();
+    pGain.gain.value = 0.06;
+    const o1 = ctx.createOscillator(); o1.type = 'sine'; o1.frequency.value = 220;
+    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 330;
+    o1.connect(pFilt); o2.connect(pFilt); pFilt.connect(pGain); pGain.connect(master); o1.start(); o2.start();
+
+    audio.noiseFilter = nFilt; audio.noiseGain = nGain; audio.padOsc1 = o1; audio.padOsc2 = o2; audio.padFilter = pFilt; audio.padGain = pGain;
+  }
+
+  function setSoundEnabled(on) {
+    audio.enabled = on;
+    if (on) {
+      initAudio();
+      if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
+    }
+    if (audio.master && audio.ctx) {
+      const now = audio.ctx.currentTime;
+      audio.master.gain.cancelScheduledValues(now);
+      audio.master.gain.setTargetAtTime(on ? 0.35 : 0.0001, now, 0.08);
+    }
+  }
+
+  function playGlassTick(freq, gainAmp, dur) {
+    if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
+    const now = audio.ctx.currentTime;
+    const osc = audio.ctx.createOscillator();
+    const g = audio.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainAmp, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(audio.master);
+    osc.start(now); osc.stop(now + dur + 0.02);
+  }
+
+  function updateAudioScene(sceneIdx, speed, dt) {
+    if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
+    const now = audio.ctx.currentTime;
+    const profiles = [
+      { f1: 261.63, f2: 392.00, nf: 680, ng: 0.05, pg: 0.065, pf: 620 },
+      { f1: 196.00, f2: 293.66, nf: 210, ng: 0.16, pg: 0.045, pf: 440 },
+      { f1: 220.00, f2: 329.63, nf: 480, ng: 0.06, pg: 0.050, pf: 480 },
+      { f1: 174.61, f2: 261.63, nf: 190, ng: 0.15, pg: 0.060, pf: 460 },
+      { f1: 164.81, f2: 246.94, nf: 360, ng: 0.05, pg: 0.075, pf: 420 }
+    ];
+    const p = profiles[sceneIdx];
+    audio.padOsc1.frequency.setTargetAtTime(p.f1, now, 0.25);
+    audio.padOsc2.frequency.setTargetAtTime(p.f2, now, 0.25);
+    audio.noiseFilter.frequency.setTargetAtTime(p.nf + Math.min(speed * 1.4, 340), now, 0.12);
+    audio.noiseGain.gain.setTargetAtTime(p.ng + Math.min(speed * 0.0005, 0.1), now, 0.12);
+    audio.padGain.gain.setTargetAtTime(p.pg, now, 0.25);
+    audio.padFilter.frequency.setTargetAtTime(p.pf, now, 0.25);
+
+    if (sceneIdx === 1 || sceneIdx === 3) {
+      audio.railTimer += dt;
+      if (audio.railTimer > 0.72) {
+        audio.railTimer = 0;
+        playGlassTick(sceneIdx === 1 ? 132 : 118, 0.035, 0.055);
+      }
+    }
+  }
+
+  const trackStage = document.getElementById('trackStage');
+  const capsuleRail = document.getElementById('capsuleRail');
+  const timeCapsule = document.getElementById('timeCapsule');
+  const timeText = document.getElementById('timeText');
+  const periodBtns = Array.from(document.querySelectorAll('.period-btn'));
+
+  const rdScene = document.getElementById('rdScene');
+  const rdSceneSub = document.getElementById('rdSceneSub');
+  const rdEnergy = document.getElementById('rdEnergy');
+  const rdEnergyBar = document.getElementById('rdEnergyBar');
+  const rdTruth = document.getElementById('rdTruth');
+  const rdTruthSub = document.getElementById('rdTruthSub');
+  const rdOptics = document.getElementById('rdOptics');
+  const rdOpticsSub = document.getElementById('rdOpticsSub');
+
+  const btnSound = document.getElementById('btnSound');
+  const sndLabel = document.getElementById('sndLabel');
+  const sndWave1 = document.getElementById('sndWave1');
+  const sndWave2 = document.getElementById('sndWave2');
+  const btnLoop = document.getElementById('btnLoop');
+  const loopLabel = document.getElementById('loopLabel');
+
+  const state = {
+    x: 34, targetX: 34, vx: 0, instVx: 0, facing: 1, walkPhase: 0, moveBlend: 0,
+    dragging: false, pointerId: null, mode: 'idle', looping: false, loopDir: 1, lastSceneIdx: 0,
+    jPos: 0, jVel: 0, stretchX: 1, stretchY: 1,
+    samples: [], lastMoveTime: 0, stageWidth: 800, railWidth: 800, capsuleHalfW: 34
+  };
+
+  function updateLayoutMetrics() {
+    const rect = trackStage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pw = Math.max(176, Math.round(rect.width * dpr));
+    const ph = Math.max(50, Math.round(rect.height * dpr));
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw; canvas.height = ph;
+    }
+    state.stageWidth = rect.width || 800;
+    state.railWidth = capsuleRail.clientWidth || state.stageWidth;
+    state.capsuleHalfW = (timeCapsule.offsetWidth || 68) * 0.5;
+  }
+
+  const ro = new ResizeObserver(updateLayoutMetrics);
+  ro.observe(trackStage);
+  window.addEventListener('resize', updateLayoutMetrics, { passive: true });
+  updateLayoutMetrics();
+
+  function clientXToLogical(clientX) {
+    const rect = trackStage.getBoundingClientRect();
+    const rel = (clientX - rect.left) / Math.max(1, rect.width);
+    return clamp(rel * W, MIN_X, MAX_X);
+  }
+
+  function recordHandSample(lx, nowMs) {
+    state.samples.push({ x: lx, t: nowMs });
+    state.lastMoveTime = nowMs;
+    while (state.samples.length > 2 && nowMs - state.samples[0].t > 140) state.samples.shift();
+  }
+
+  function computeHandVelocity(nowMs) {
+    if (state.samples.length < 2) return 0;
+    if (nowMs - state.lastMoveTime > 90) return 0;
+    const newest = state.samples[state.samples.length - 1];
+    let oldest = state.samples[0];
+    for (let i = state.samples.length - 2; i >= 0; i--) {
+      if (newest.t - state.samples[i].t <= 90) oldest = state.samples[i];
+      else break;
+    }
+    const dtMs = newest.t - oldest.t;
+    if (dtMs < 6) return 0;
+    return ((newest.x - oldest.x) / dtMs) * 1000;
+  }
+
+  trackStage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    trackStage.setPointerCapture(e.pointerId);
+    trackStage.classList.add('dragging');
+    if (state.looping) setLooping(false);
+    const nowMs = performance.now(), lx = clientXToLogical(e.clientX);
+    state.dragging = true; state.pointerId = e.pointerId; state.mode = 'drag';
+    state.vx = 0; state.targetX = lx; state.samples.length = 0;
+    recordHandSample(lx, nowMs);
+  });
+
+  trackStage.addEventListener('pointermove', (e) => {
+    if (!state.dragging || e.pointerId !== state.pointerId) return;
+    const nowMs = performance.now(), lx = clientXToLogical(e.clientX);
+    state.targetX = lx;
+    recordHandSample(lx, nowMs);
+  });
+
+  function finishDrag(e) {
+    if (!state.dragging || e.pointerId !== state.pointerId) return;
+    if (trackStage.hasPointerCapture(e.pointerId)) trackStage.releasePointerCapture(e.pointerId);
+    trackStage.classList.remove('dragging');
+    state.dragging = false; state.pointerId = null;
+    const nowMs = performance.now(), handV = computeHandVelocity(nowMs);
+    if (Math.abs(handV) > 55) {
+      state.vx = clamp(handV * 0.38, -240, 240); state.mode = 'coast'; state.jVel += 1.15;
+      playGlassTick(520 + Math.min(Math.abs(state.vx) * 0.9, 260), 0.06, 0.075);
+    } else {
+      state.vx = 0; state.mode = 'settle';
+      if (Math.abs(state.instVx) > 12) state.jVel += 0.42;
+    }
+  }
+
+  trackStage.addEventListener('pointerup', finishDrag);
+  trackStage.addEventListener('pointercancel', finishDrag);
+
+  trackStage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (state.looping) setLooping(false);
+      const step = e.shiftKey ? 14 : 5;
+      state.targetX = clamp(state.targetX + (e.key === 'ArrowRight' ? step : -step), MIN_X, MAX_X);
+      state.vx = 0; state.mode = 'settle'; state.jVel += 0.65;
+    }
+  });
+
+  periodBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.idx);
+      if (state.looping) setLooping(false);
+      state.targetX = SCENES[idx].targetX;
+      state.vx = 0; state.mode = 'settle'; state.jVel += 1.15;
+      playGlassTick(420 + idx * 58, 0.08, 0.085);
+    });
+  });
+
+  btnSound.addEventListener('click', () => {
+    const next = !audio.enabled;
+    setSoundEnabled(next);
+    btnSound.classList.toggle('on', next);
+    btnSound.setAttribute('aria-pressed', String(next));
+    sndLabel.textContent = next ? '声音 开' : '声音 关';
+    sndWave1.style.opacity = next ? '1' : '0.25';
+    sndWave2.style.opacity = next ? '1' : '0.25';
+    if (next) playGlassTick(660, 0.09, 0.09);
+  });
+  sndWave1.style.opacity = '0.25';
+  sndWave2.style.opacity = '0.25';
+
+  function setLooping(on) {
+    state.looping = on;
+    btnLoop.classList.toggle('on', on);
+    btnLoop.setAttribute('aria-pressed', String(on));
+    loopLabel.textContent = on ? '循环 开' : '循环 关';
+    if (on) { state.mode = 'loop'; state.vx = 0; }
+    else if (state.mode === 'loop') { state.mode = 'idle'; state.targetX = state.x; }
+  }
+
+  btnLoop.addEventListener('click', () => {
+    const next = !state.looping;
+    setLooping(next);
+    playGlassTick(next ? 588 : 440, 0.07, 0.08);
+  });
+
+  let lastUiTimeStr = '', lastUiSceneIdx = -1, lastUiBat = -1, lastUiOptics = '', lastStretchPct = 999;
+
+  function syncUI() {
+    const x = state.x, idx = getSceneIndex(x), sc = SCENES[idx];
+    const normX = x / W;
+    const rawPx = normX * state.railWidth - state.capsuleHalfW;
+    const clampedPx = clamp(rawPx, 2, Math.max(2, state.railWidth - state.capsuleHalfW * 2 - 2));
+    timeCapsule.style.transform = `translate3d(${clampedPx.toFixed(2)}px, 0, 0)`;
+
+    const tStr = formatTime(getMinutesAtX(x));
+    if (tStr !== lastUiTimeStr) { lastUiTimeStr = tStr; timeText.textContent = tStr; }
+
+    if (idx !== lastUiSceneIdx) {
+      lastUiSceneIdx = idx;
+      rdScene.textContent = sc.name; rdSceneSub.textContent = sc.sub;
+      rdTruth.textContent = sc.truth; rdTruthSub.textContent = sc.real;
+      for (let i = 0; i < periodBtns.length; i++) periodBtns[i].classList.toggle('active', i === idx);
+    }
+
+    const bat = getBatteryAtX(x);
+    if (bat !== lastUiBat) {
+      lastUiBat = bat;
+      rdEnergy.textContent = bat + '%';
+      rdEnergyBar.style.width = bat + '%';
+      trackStage.setAttribute('aria-valuenow', String(Math.round(((x - MIN_X) / (MAX_X - MIN_X)) * 100)));
+    }
+
+    const optStr = `X ${x.toFixed(1).padStart(5, '0')}`;
+    const stretchPct = Math.round((state.stretchX - 1) * 100);
+    if (optStr !== lastUiOptics) { lastUiOptics = optStr; rdOptics.textContent = optStr; }
+    if (stretchPct !== lastStretchPct) {
+      lastStretchPct = stretchPct;
+      rdOpticsSub.textContent = stretchPct === 0 ? '1.16× · 平场 68%' : `1.16× · 形变 ${stretchPct > 0 ? '+' : ''}${stretchPct}%`;
+    }
+    applyThemeForX(x);
+  }
+
+  let lastFrameMs = performance.now();
+
+  function stepPhysics(dt) {
+    const prevX = state.x;
+    if (state.mode === 'drag') {
+      state.x += (state.targetX - state.x) * (1 - Math.exp(-34 * dt));
+    } else if (state.mode === 'coast') {
+      state.vx *= Math.exp(-6.2 * dt);
+      state.x += state.vx * dt;
+      if (state.x <= MIN_X) {
+        state.x = MIN_X;
+        const impact = Math.min(Math.abs(state.vx) / 140, 1.45);
+        state.jVel -= 1.55 * impact; state.vx = Math.abs(state.vx) * 0.24;
+        playGlassTick(210, 0.08 * impact, 0.09);
+        if (Math.abs(state.vx) < 12) { state.vx = 0; state.mode = 'idle'; state.targetX = state.x; }
+      } else if (state.x >= MAX_X) {
+        state.x = MAX_X;
+        const impact = Math.min(Math.abs(state.vx) / 140, 1.45);
+        state.jVel -= 1.55 * impact; state.vx = -Math.abs(state.vx) * 0.24;
+        playGlassTick(210, 0.08 * impact, 0.09);
+        if (Math.abs(state.vx) < 12) { state.vx = 0; state.mode = 'idle'; state.targetX = state.x; }
+      } else if (Math.abs(state.vx) < 7.5) {
+        state.vx = 0; state.mode = 'idle'; state.targetX = state.x; state.jVel += 0.42;
+      }
+    } else if (state.mode === 'settle') {
+      const diff = state.targetX - state.x;
+      state.x += diff * (1 - Math.exp(-22 * dt));
+      if (Math.abs(diff) < 0.04) {
+        state.x = state.targetX; state.mode = 'idle';
+        if (Math.abs(state.instVx) > 8) state.jVel += 0.42;
+      }
+    } else if (state.mode === 'loop') {
+      state.x += state.loopDir * 13.5 * dt;
+      if (state.x >= MAX_X) { state.x = MAX_X; state.loopDir = -1; state.jVel -= 0.85; }
+      else if (state.x <= MIN_X) { state.x = MIN_X; state.loopDir = 1; state.jVel -= 0.85; }
+      state.targetX = state.x;
+    }
+
+    if (state.mode === 'drag') {
+      if ((state.x <= MIN_X + 0.25 && state.targetX <= MIN_X) || (state.x >= MAX_X - 0.25 && state.targetX >= MAX_X)) {
+        const push = Math.abs(state.instVx);
+        if (push > 45) state.jVel -= Math.min(push * 0.012, 1.1);
+      }
+    }
+    state.x = clamp(state.x, MIN_X, MAX_X);
+
+    const rawVx = (state.x - prevX) / Math.max(dt, 0.001);
+    state.instVx = lerp(state.instVx, rawVx, 1 - Math.exp(-24 * dt));
+    const speed = Math.abs(state.instVx);
+    if (speed > 2.5) { state.facing = state.instVx >= 0 ? 1 : -1; state.walkPhase += speed * dt * 0.36; }
+
+    let minSeamDist = 99;
+    for (let i = 0; i < SEAMS.length; i++) {
+      const d = Math.abs(state.x - SEAMS[i]);
+      if (d < minSeamDist) minSeamDist = d;
+    }
+    const seamStandFactor = smoothstep(1.2, 4.2, minSeamDist);
+    state.moveBlend = lerp(state.moveBlend, clamp(speed / 28, 0, 1) * seamStandFactor, 1 - Math.exp(-18 * dt));
+
+    const curScene = getSceneIndex(state.x);
+    if (curScene !== state.lastSceneIdx) { state.lastSceneIdx = curScene; playGlassTick(340 + curScene * 64, 0.048, 0.06); }
+
+    const targetJ = clamp(speed / 215, 0, 1) * 0.14;
+    const jAcc = (targetJ - state.jPos) * 115.0 - state.jVel * 12.5;
+    state.jVel += jAcc * dt; state.jPos += state.jVel * dt;
+    const clampedJ = clamp(state.jPos, -0.13, 0.14);
+    state.stretchX = 1.0 + clampedJ; state.stretchY = 1.0 - clampedJ * (0.08 / 0.14);
+    updateAudioScene(curScene, speed, dt);
+  }
+
+  function renderGL(timeSec) {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, realTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, REAL_BUF);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, truthTex);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, TRUTH_BUF);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+
+    gl.disable(gl.BLEND); gl.useProgram(prog1);
+    gl.uniform1i(loc1.realTex, 0); gl.uniform2f(loc1.size, W, H);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(prog2);
+    gl.uniform1i(loc2.truthTex, 1); gl.uniform2f(loc2.size, W, H);
+    gl.uniform2f(loc2.center, state.x, 25.0); gl.uniform2f(loc2.stretch, state.stretchX, state.stretchY);
+    gl.uniform1f(loc2.radius, R); gl.uniform1f(loc2.time, timeSec);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function frame(nowMs) {
+    const dt = Math.min((nowMs - lastFrameMs) * 0.001, 0.05);
+    lastFrameMs = nowMs;
+    const timeSec = nowMs * 0.001;
+    stepPhysics(dt);
+    renderBothWorlds(state.x, state.instVx, state.facing, state.walkPhase, state.moveBlend, timeSec);
+    renderGL(timeSec);
+    syncUI();
+    requestAnimationFrame(frame);
+  }
+
+  applyThemeForX(state.x);
+  syncUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

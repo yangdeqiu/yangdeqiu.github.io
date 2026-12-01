@@ -11,6 +11,7 @@ import { ChromeComponent } from '../apps/chrome/chrome.component';
 import { VscodeComponent } from '../apps/vscode/vscode.component';
 import { SettingsComponent } from '../apps/settings/settings.component';
 import { TrashComponent } from '../apps/trash/trash.component';
+import { WorkdayComponent } from '../apps/workday/workday.component';
 
 @Component({
   selector: 'app-desktop',
@@ -24,7 +25,8 @@ import { TrashComponent } from '../apps/trash/trash.component';
     ChromeComponent,
     VscodeComponent,
     SettingsComponent,
-    TrashComponent
+    TrashComponent,
+    WorkdayComponent
   ],
   template: `
     <!-- Top GNOME Bar -->
@@ -198,6 +200,7 @@ import { TrashComponent } from '../apps/trash/trash.component';
             @case ('vscode') { <app-vscode /> }
             @case ('settings') { <app-settings /> }
             @case ('trash') { <app-trash /> }
+            @case ('workday') { <app-workday /> }
           }
         </app-window>
       }

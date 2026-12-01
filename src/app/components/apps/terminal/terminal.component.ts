@@ -139,7 +139,7 @@ export class TerminalComponent {
         'Available commands:',
         '  ls, pwd, whoami, history, clear, exit',
         '  cat README.md | cat resume.txt | cat skills.json',
-        '  about, exp, skills, projects, contact, settings, chrome, vscode',
+        '  about, exp, skills, projects, contact, settings, chrome, vscode, workday',
         '  lang zh | lang en    (Switch interface language)',
         '  sudo hire            (Quick contact & interview card)'
       ].join('\n');
@@ -169,7 +169,8 @@ export class TerminalComponent {
       settings: 'settings',
       chrome: 'chrome',
       code: 'vscode',
-      vscode: 'vscode'
+      vscode: 'vscode',
+      workday: 'workday'
     };
     if (map[cmd]) {
       this.wm.openApp(map[cmd]);

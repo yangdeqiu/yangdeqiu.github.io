@@ -8,7 +8,8 @@ export type AppId =
   | 'settings'
   | 'chrome'
   | 'vscode'
-  | 'trash';
+  | 'trash'
+  | 'workday';
 
 export interface AppDefinition {
   id: AppId;
@@ -87,6 +88,17 @@ export const APPS: Record<AppId, AppDefinition> = {
     y: 65,
     showInDock: true
   },
+  workday: {
+    id: 'workday',
+    titleKey: 'win_workday',
+    dockLabelKey: 'app_workday',
+    icon: 'assets/themes/Yaru/apps/workday-switch.svg',
+    width: 920,
+    height: 620,
+    x: 110,
+    y: 36,
+    showInDock: true
+  },
   experience: {
     id: 'experience',
     titleKey: 'win_experience',
@@ -140,6 +152,7 @@ export const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
   { id: 'projects', labelKey: 'icon_projects', icon: 'assets/themes/Yaru/system/folder.png', launchApp: 'projects' },
   { id: 'skills', labelKey: 'icon_skills', icon: 'assets/themes/Yaru/system/folder.png', launchApp: 'skills' },
   { id: 'contact', labelKey: 'icon_contact', icon: 'assets/themes/Yaru/apps/gedit.png', launchApp: 'contact' },
+  { id: 'workday', labelKey: 'app_workday', icon: 'assets/themes/Yaru/apps/workday-switch.svg', launchApp: 'workday' },
   { id: 'github', label: 'GitHub', icon: 'assets/themes/Yaru/apps/github.png', externalUrl: 'https://github.com/yangdeqiu' },
   { id: 'blog', labelKey: 'icon_blog', icon: 'assets/themes/Yaru/system/user-home.png', externalUrl: 'https://www.cnblogs.com/coder-ydq' }
 ];
